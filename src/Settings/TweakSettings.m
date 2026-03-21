@@ -53,6 +53,7 @@
                                             @"header": @"Focus/distractions",
                                             @"rows": @[
                                                 [SCISetting switchCellWithTitle:@"No suggested users" subtitle:@"Hides all suggested users for you to follow, outside your feed" defaultsKey:@"no_suggested_users"],
+                                                [SCISetting switchCellWithTitle:@"No suggested users in search" subtitle:@"Hides suggested accounts shown in the search bar (\"More suggestions\", typeahead, and search results)" defaultsKey:@"no_suggested_users_search"],
                                                 [SCISetting switchCellWithTitle:@"No suggested chats" subtitle:@"Hides the suggested broadcast channels in direct messages" defaultsKey:@"no_suggested_chats"],
                                                 [SCISetting switchCellWithTitle:@"Hide explore posts grid" subtitle:@"Hides the grid of suggested posts on the explore/search tab" defaultsKey:@"hide_explore_grid"],
                                                 [SCISetting switchCellWithTitle:@"Hide trending searches" subtitle:@"Hides the trending searches under the explore search bar" defaultsKey:@"hide_trending_searches"],
