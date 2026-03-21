@@ -21,9 +21,9 @@ then
         # Cache pre-built FLEX libs
         mkdir -p "packages/cache"
         cp -f ".theos/obj/debug/FLEXing.dylib" "packages/cache/FLEXing.dylib" 2>/dev/null || true
-        cp -f ".theos/obj/debug/libflex.dylib" "packages/cache/libflex.dylib" 2>/dev/null || true
+        cp -f ".theos/obj/debug/libFLEX.dylib" "packages/cache/libFLEX.dylib" 2>/dev/null || true
 
-        if [[ ! -f "packages/cache/FLEXing.dylib" || ! -f "packages/cache/libflex.dylib" ]]; then
+        if [[ ! -f "packages/cache/FLEXing.dylib" || ! -f "packages/cache/libFLEX.dylib" ]]; then
             echo -e '\033[1m\033[0;33mCould not find cached pre-built FLEX libs, building prerequisite binaries\033[0m'
             echo
 
@@ -33,18 +33,19 @@ then
         fi
 
         MAKEARGS='DEV=1'
-        FLEXPATH='packages/cache/FLEXing.dylib packages/cache/libflex.dylib'
+        FLEXPATH='packages/cache/FLEXing.dylib packages/cache/libFLEX.dylib'
         COMPRESSION=0
     else
         # Clear cached FLEX libs
         rm -rf "packages/cache"
 
         MAKEARGS='SIDELOAD=1'
-        FLEXPATH='.theos/obj/debug/FLEXing.dylib .theos/obj/debug/libflex.dylib'
+        FLEXPATH='.theos/obj/debug/FLEXing.dylib .theos/obj/debug/libFLEX.dylib'
         COMPRESSION=9
     fi
 
-    # Clean build artifacts
+    # Clean build artifacts (fix root-owned .theos files from previous builds)
+    sudo chown -R "$(whoami)" .theos 2>/dev/null || true
     make clean
     rm -rf .theos
 
@@ -74,11 +75,34 @@ then
 
     # Create IPA File
     echo -e '\033[1m\033[32mCreating the IPA file...\033[0m'
+
+    # Install cyan (pyzule-rw) if not already available
+    if ! command -v cyan &>/dev/null; then
+        echo -e '\033[1m\033[0;33mInstalling cyan (pyzule-rw)...\033[0m'
+        pip install --force-reinstall https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
+    fi
+
     rm -f packages/SCInsta-sideloaded.ipa
     cyan -i "packages/${ipaFile}" -o packages/SCInsta-sideloaded.ipa -f $SCINSTAPATH $FLEXPATH -c $COMPRESSION -m 15.0 -du
-    
+
+    # Download ipapatch for the current platform (mirrors the build workflow)
+    IPAPATCH_VERSION="v2.1.3"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        IPAPATCH_BINARY="ipapatch.macos-arm64"
+    else
+        IPAPATCH_BINARY="ipapatch.linux-amd64"
+    fi
+
+    echo -e '\033[1m\033[32mDownloading ipapatch...\033[0m'
+    curl -Lo ipapatch "https://github.com/asdfzxcvbn/ipapatch/releases/download/${IPAPATCH_VERSION}/${IPAPATCH_BINARY}"
+    chmod +x ipapatch
+    export PATH=.:$PATH
+
     # Patch IPA for sideloading
     ipapatch --input "packages/SCInsta-sideloaded.ipa" --inplace --noconfirm
+
+    # Clean up downloaded binary
+    rm -f ipapatch
 
     echo -e "\033[1m\033[32mDone, we hope you enjoy SCInsta!\033[0m\n\nYou can find the ipa file at: $(pwd)/packages"
 
