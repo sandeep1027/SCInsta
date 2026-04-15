@@ -13,31 +13,47 @@
         return orig;                                   \
     }                                                  \
 
+#define CONFIRMUNFOLLOW(orig)                                \
+    if ([SCIUtils getBoolPref:@"unfollow_confirm"]) {        \
+        NSLog(@"[SCInsta] Confirm unfollow triggered");      \
+        NSString *_uname = self.user.username;               \
+        NSString *_title = _uname.length                     \
+            ? [NSString stringWithFormat:@"Unfollow @%@?", _uname] \
+            : @"Unfollow?";                                  \
+        [SCIUtils showConfirmation:^(void) { orig; }         \
+                      cancelHandler:nil                      \
+                              title:_title];                 \
+    }                                                        \
+    else {                                                   \
+        return orig;                                         \
+    }                                                        \
+
 ////////////////////////////////////////////////////////
 
-// Follow button on profile page
+// Follow / Unfollow button on profile page
 %hook IGFollowController
 - (void)_didPressFollowButton {
-    // Get user follow status (check if already following user)
+    // Get user follow status (2 == following → this tap will unfollow)
     NSInteger UserFollowStatus = self.user.followStatus;
 
-    // Only show confirm dialog if user is not following
     if (UserFollowStatus == 2) {
-        CONFIRMFOLLOW(%orig);
+        CONFIRMUNFOLLOW(%orig);
     }
     else {
-        return %orig;
+        // Not yet following → this tap is a follow action
+        CONFIRMFOLLOW(%orig);
     }
 }
 %end
 
-// Follow button on discover people page
+// Follow / Unfollow button on discover people page
 %hook IGDiscoverPeopleButtonGroupView
 - (void)_onFollowButtonTapped:(id)arg1 {
     CONFIRMFOLLOW(%orig);
 }
 - (void)_onFollowingButtonTapped:(id)arg1 {
-    CONFIRMFOLLOW(%orig);
+    // "Following" button → tapping it unfollows
+    CONFIRMUNFOLLOW(%orig);
 }
 %end
 

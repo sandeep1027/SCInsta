@@ -1,0 +1,90 @@
+From b2b1b97dcfcbf3fc381016134e9a751814e75463 Mon Sep 17 00:00:00 2001
+From: SoCuul <socuul@socuul.dev>
+Date: Thu, 19 Mar 2026 17:19:04 -0700
+Subject: [PATCH 4/4] feat: hide messages tab
+
+---
+ README.md                          |  1 +
+ src/Features/General/Navigation.xm | 20 ++++++++++++++++++++
+ src/InstagramHeaders.h             |  3 +++
+ src/Settings/TweakSettings.m       |  1 +
+ 4 files changed, 25 insertions(+)
+
+diff --git a/README.md b/README.md
+index fba0b33..5664228 100644
+--- a/README.md
++++ b/README.md
+@@ -85,6 +85,7 @@ A feature-rich tweak for Instagram on iOS!\
+ - Hiding tabs
+   - Hide feed tab
+   - Hide explore tab
++  - Hide messages tab
+   - Hide reels tab
+   - Hide create tab
+ 
+diff --git a/src/Features/General/Navigation.xm b/src/Features/General/Navigation.xm
+index ccf9d04..bccbde8 100644
+--- a/src/Features/General/Navigation.xm
++++ b/src/Features/General/Navigation.xm
+@@ -13,6 +13,11 @@ BOOL isSurfaceShown(IGMainAppSurfaceIntent *surface) {
+         isShown = NO;
+     }
+ 
++    // Messages
++    else if ([[surface tabStringFromSurfaceIntent] isEqualToString:@"DIRECT"] && [SCIUtils getBoolPref:@"hide_messages_tab"]) {
++        isShown = NO;
++    }
++
+     // Explore
+     else if ([[surface tabStringFromSurfaceIntent] isEqualToString:@"SEARCH"] && [SCIUtils getBoolPref:@"hide_explore_tab"]) {
+         isShown = NO;
+@@ -97,4 +102,19 @@ NSArray *filterSurfacesArray(NSArray *surfaces) {
+ - (void)setIsTabSwipingEnabled:(BOOL)arg1 {
+     return;
+ }
++%end
++
++%hook IGHomeFeedHeaderView
++- (void)didMoveToWindow {
++    %orig;
++
++    if ([SCIUtils getBoolPref:@"hide_messages_tab"]) {
++        UIButton *rightButton = [self valueForKey:@"rightButton"];
++        if (rightButton) {
++            NSLog(@"[SCInsta] Hiding messages tab (on feed)");
++
++            [rightButton removeFromSuperview];
++        }
++    }
++}
+ %end
+\ No newline at end of file
+diff --git a/src/InstagramHeaders.h b/src/InstagramHeaders.h
+index 23adcdf..294c3c8 100644
+--- a/src/InstagramHeaders.h
++++ b/src/InstagramHeaders.h
+@@ -287,6 +287,9 @@
+ - (void)handleLongPress:(UILongPressGestureRecognizer *)gr; // new
+ @end
+ 
++@interface IGHomeFeedHeaderView : UIView
++@end
++
+ @interface IGHomeFeedHeaderViewController
+ - (void)headerDidLongPressLogo:(id)arg1;
+ @end
+diff --git a/src/Settings/TweakSettings.m b/src/Settings/TweakSettings.m
+index e61f2b1..d407ec7 100644
+--- a/src/Settings/TweakSettings.m
++++ b/src/Settings/TweakSettings.m
+@@ -162,6 +162,7 @@
+                                             @"rows": @[
+                                                 [SCISetting switchCellWithTitle:@"Hide feed tab" subtitle:@"Hides the feed/home tab on the bottom navigation bar" defaultsKey:@"hide_feed_tab" requiresRestart:YES],
+                                                 [SCISetting switchCellWithTitle:@"Hide explore tab" subtitle:@"Hides the explore/search tab on the bottom navigation bar" defaultsKey:@"hide_explore_tab" requiresRestart:YES],
++                                                [SCISetting switchCellWithTitle:@"Hide messages tab" subtitle:@"Hides the direct messages tab on the bottom navigation bar" defaultsKey:@"hide_messages_tab" requiresRestart:YES],
+                                                 [SCISetting switchCellWithTitle:@"Hide reels tab" subtitle:@"Hides the reels tab on the bottom navigation bar" defaultsKey:@"hide_reels_tab" requiresRestart:YES],
+                                                 [SCISetting switchCellWithTitle:@"Hide create tab" subtitle:@"Hides the create tab on the bottom navigation bar" defaultsKey:@"hide_create_tab" requiresRestart:YES]
+                                             ]
+-- 
+2.25.1
+

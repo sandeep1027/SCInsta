@@ -1,0 +1,97 @@
+@interface RGStoriesArchiveController : NSObject <UICollectionViewDelegate, UICollectionViewDataSource, NSFetchedResultsControllerDelegate, RGStoryCollectionViewCellDelegate, RGStoriesArchiveHeaderViewDelegate, QLPreviewControllerDataSource>
+
+@property (strong, nonatomic) UICollectionView * collectionView;
+@property (strong, nonatomic) UILabel * emptyLabel;
+@property (strong, nonatomic) NSFetchedResultsController * fetchedResultsController;
+@property (strong, nonatomic) NSDateFormatter * sectionTitleDateFormatter;
+@property (strong, nonatomic) RGStoriesArchiveHeaderView * titleView;
+@property (strong, nonatomic) WSArchivedStatusPreviewItem * previewedItem;
+@property (strong, nonatomic) AVPlayerViewController * playerViewController;
+@property (strong, nonatomic) UIBarButtonItem * sortButton;
+@property (strong, nonatomic) NSString * userFilterPK;
+@property (strong, nonatomic) NSString * userFilterUsername;
+@property (nonatomic) BOOL userFilterLikedStories;
+@property (nonatomic) long long sort;
+@property (nonatomic) BOOL styleNavigationController;
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+
+{
+    NSMutableDictionary * _objectChanges;
+    NSMutableDictionary * _sectionChanges;
+    BOOL _styleNavigationController;
+    BOOL _userFilterLikedStories;
+    UICollectionView * _collectionView;
+    UILabel * _emptyLabel;
+    NSFetchedResultsController * _fetchedResultsController;
+    NSDateFormatter * _sectionTitleDateFormatter;
+    RGStoriesArchiveHeaderView * _titleView;
+    WSArchivedStatusPreviewItem * _previewedItem;
+    AVPlayerViewController * _playerViewController;
+    UIBarButtonItem * _sortButton;
+    NSString * _userFilterPK;
+    NSString * _userFilterUsername;
+    long long _sort;
+}
+
+- (id)initWithUserPK:(id)arg1 username:(id)arg2;
+- (void)viewDidLoad;
+- (id)sortAndFilterButtonMenu;
+- (void)didChangeSort:(long long)arg1;
+- (void)didUpdateSortAndFilter;
+- (void)didTapCloseButton:(id)arg1;
+- (void)deleteAllStoriesAction:(id)arg1;
+- (void)didTapTopViewersButton:(id)arg1;
+- (id)collectionView:(id)arg1 contextMenuConfigurationForItemAtIndexPath:(id)arg2 point:(struct CGPoint)arg3;
+- (long long)numberOfSectionsInCollectionView:(id)arg1;
+- (long long)collectionView:(id)arg1 numberOfItemsInSection:(long long)arg2;
+- (id)collectionView:(id)arg1 cellForItemAtIndexPath:(id)arg2;
+- (id)collectionView:(id)arg1 viewForSupplementaryElementOfKind:(id)arg2 atIndexPath:(id)arg3;
+- (struct CGSize)collectionView:(id)arg1 layout:(id)arg2 referenceSizeForHeaderInSection:(long long)arg3;
+- (id)storyAtIndexPath:(id)arg1;
+- (void)displayViewersForStory:(id)arg1;
+- (id)formattedStoryDate:(id)arg1;
+- (void)storiesCellDidTapViewersButton:(id)arg1;
+- (void)storiesCellDidTap:(id)arg1;
+- (void)displayVideoAtPath:(id)arg1;
+- (void)moviePlayerDidSwipeDown:(id)arg1;
+- (id)previewController:(id)arg1 previewItemAtIndex:(long long)arg2;
+- (long long)numberOfPreviewItemsInPreviewController:(id)arg1;
+- (void)controllerWillChangeContent:(id)arg1;
+- (void)controllerDidChangeContent:(id)arg1;
+- (void)storyArchiveTitleView:(id)arg1 didSelectUserPK:(id)arg2;
+- (void)loadData;
+- (void)updateBackgroundView;
+- (void)showEmptyViewWithMessage:(id)arg1;
+- (void)hideEmptyView;
+- (BOOL)styleNavigationController;
+- (void)setStyleNavigationController:(BOOL)arg1;
+- (id)collectionView;
+- (void)setCollectionView:(id)arg1;
+- (id)emptyLabel;
+- (void)setEmptyLabel:(id)arg1;
+- (id)fetchedResultsController;
+- (void)setFetchedResultsController:(id)arg1;
+- (id)sectionTitleDateFormatter;
+- (void)setSectionTitleDateFormatter:(id)arg1;
+- (id)titleView;
+- (void)setTitleView:(id)arg1;
+- (id)previewedItem;
+- (void)setPreviewedItem:(id)arg1;
+- (id)playerViewController;
+- (void)setPlayerViewController:(id)arg1;
+- (id)sortButton;
+- (void)setSortButton:(id)arg1;
+- (id)userFilterPK;
+- (void)setUserFilterPK:(id)arg1;
+- (id)userFilterUsername;
+- (void)setUserFilterUsername:(id)arg1;
+- (BOOL)userFilterLikedStories;
+- (void)setUserFilterLikedStories:(BOOL)arg1;
+- (long long)sort;
+- (void)setSort:(long long)arg1;
+- (void).cxx_destruct;
+
+@end

@@ -1,0 +1,98 @@
+@interface RGDownloadTask : NSObject <RGDownloadPostProcessorDelegate>
+
+@property (strong, nonatomic) NSMutableArray * downloadTasks;
+@property (strong, nonatomic) NSError * error;
+@property (strong, nonatomic) NSString * uniqueID;
+@property (strong, nonatomic) NSDate * date;
+@property (strong, nonatomic) NSProgress * progress;
+@property (nonatomic) long long status;
+@property (nonatomic) short failReason;
+@property (nonatomic) long long downloadedItemsCount;
+@property (nonatomic) long long totalItemsCount;
+@property (strong, nonatomic) RGPendingDownload * pendingDownload;
+@property (strong, nonatomic) RGMDownload * download;
+@property (strong, nonatomic) id<RGDownloadPostProcessor> postProcessor;
+@property (strong, nonatomic) NSArray * postProcessorItems;
+@property (strong, nonatomic) id<RGDownloadDestinationProcessor> destinationProcessor;
+@property (copy, nonatomic) id /* block */ progressBlock;
+@property (copy, nonatomic) id /* block */ completionBlock;
+@property (weak, nonatomic) RGDownloadManager * manager;
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+
+{
+    short _failReason;
+    RGMDownload * _download;
+    NSString * _uniqueID;
+    NSDate * _date;
+    long long _status;
+    NSProgress * _progress;
+    id<RGDownloadPostProcessor> _postProcessor;
+    id<RGDownloadDestinationProcessor> _destinationProcessor;
+    id /* block */ _progressBlock;
+    id /* block */ _completionBlock;
+    RGDownloadManager * _manager;
+    long long _downloadedItemsCount;
+    long long _totalItemsCount;
+    NSMutableArray * _downloadTasks;
+    NSError * _error;
+    RGPendingDownload * _pendingDownload;
+    NSArray * _postProcessorItems;
+}
+
+- (id)initWithDownload:(id)arg1;
+- (id)initWithStorageDownload:(id)arg1;
+- (void)start;
+- (void)startDownloadsWithItems:(id)arg1 sizes:(id)arg2;
+- (void)resume;
+- (void)suspend;
+- (void)cancelTasks;
+- (void)cancel;
+- (void)handlePostProcessor;
+- (void)postProcessorDidStartProcessing:(id)arg1;
+- (void)postProcessorDidCancelProcessing:(id)arg1;
+- (void)postProcessor:(id)arg1 didUpdateProgress:(id)arg2;
+- (void)postProcessor:(id)arg1 didFinishWithItems:(id)arg2;
+- (void)postProcessor:(id)arg1 didFailWithError:(id)arg2;
+- (void)handleDestinationProcessor;
+- (void)sendDidFinishTaskWithStatus:(long long)arg1;
+- (void)notifyStatusAndProgressChange;
+- (id)download;
+- (void)setDownload:(id)arg1;
+- (id)uniqueID;
+- (void)setUniqueID:(id)arg1;
+- (id)date;
+- (void)setDate:(id)arg1;
+- (long long)status;
+- (void)setStatus:(long long)arg1;
+- (short)failReason;
+- (void)setFailReason:(short)arg1;
+- (id)progress;
+- (void)setProgress:(id)arg1;
+- (id)postProcessor;
+- (void)setPostProcessor:(id)arg1;
+- (id)destinationProcessor;
+- (void)setDestinationProcessor:(id)arg1;
+- (id /* block */)progressBlock;
+- (void)setProgressBlock:(id /* block */)arg1;
+- (id /* block */)completionBlock;
+- (void)setCompletionBlock:(id /* block */)arg1;
+- (id)manager;
+- (void)setManager:(id)arg1;
+- (long long)downloadedItemsCount;
+- (void)setDownloadedItemsCount:(long long)arg1;
+- (long long)totalItemsCount;
+- (void)setTotalItemsCount:(long long)arg1;
+- (id)downloadTasks;
+- (void)setDownloadTasks:(id)arg1;
+- (id)error;
+- (void)setError:(id)arg1;
+- (id)pendingDownload;
+- (void)setPendingDownload:(id)arg1;
+- (id)postProcessorItems;
+- (void)setPostProcessorItems:(id)arg1;
+- (void).cxx_destruct;
+
+@end

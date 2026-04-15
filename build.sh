@@ -49,8 +49,8 @@ then
     make clean
     rm -rf .theos
 
-    # Check for decrypted instagram ipa
-    ipaFile="$(find ./packages/*com.burbn.instagram*.ipa -type f -exec basename {} \;)"
+    # Check for decrypted instagram ipa (pick the most recently modified if multiple exist)
+    ipaFile="$(find ./packages/ -maxdepth 1 -name '*com.burbn.instagram*.ipa' -type f -printf '%T@ %f\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)"
     if [ -z "${ipaFile}" ]; then
         echo -e '\033[1m\033[0;31m./packages/com.burbn.instagram.ipa not found.\nPlease put a decrypted Instagram IPA in its path.\033[0m'
         exit 1

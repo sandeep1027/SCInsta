@@ -1,0 +1,92 @@
+@interface RGFullScreenVideoViewController : NSObject <RGPlayerManagerClient, AVPlayerViewControllerDelegate>
+
+@property (strong, nonatomic) AVPlayer * player;
+@property (strong, nonatomic) AVPlayerViewController * playerViewController;
+@property (strong, nonatomic) AVPlayerItem * playerItem;
+@property (strong, nonatomic) UIImageView * thumbnailView;
+@property (strong, nonatomic) UIActivityIndicatorView * loadingIndicator;
+@property (nonatomic) BOOL isPlaying;
+@property (nonatomic) BOOL isActiveItem;
+@property (nonatomic) BOOL isObservingPlayer;
+@property (nonatomic) BOOL shouldHideInstantly;
+@property (nonatomic) BOOL wasPlayingBeforeFullscreen;
+@property (strong, nonatomic) id timeObserver;
+@property (strong, nonatomic) RGFullScreenMediaItem * mediaItem;
+@property (weak, nonatomic) id<RGFullScreenMediaContentDelegate> delegate;
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+
+{
+    BOOL _isPlaying;
+    BOOL _isActiveItem;
+    BOOL _isObservingPlayer;
+    BOOL _shouldHideInstantly;
+    BOOL _wasPlayingBeforeFullscreen;
+    RGFullScreenMediaItem * _mediaItem;
+    id<RGFullScreenMediaContentDelegate> _delegate;
+    AVPlayer * _player;
+    AVPlayerViewController * _playerViewController;
+    AVPlayerItem * _playerItem;
+    UIImageView * _thumbnailView;
+    UIActivityIndicatorView * _loadingIndicator;
+    id _timeObserver;
+}
+
+- (id)initWithMediaItem:(id)arg1;
+- (void)dealloc;
+- (void)viewDidLoad;
+- (void)viewDidDisappear:(BOOL)arg1;
+- (void)setupPlayerViewController;
+- (void)setupThumbnailView;
+- (void)loadThumbnail;
+- (void)setupLoadingIndicator;
+- (void)addObservers;
+- (void)removeObservers;
+- (void)observeValueForKeyPath:(id)arg1 ofObject:(id)arg2 change:(id)arg3 context:(void *)arg4;
+- (void)handlePlaybackStateChange;
+- (void)handleReadyForDisplayChange;
+- (void)playerItemDidReachEnd:(id)arg1;
+- (void)preloadContent;
+- (void)preloadPlayerItem;
+- (void)prepareForDisplay;
+- (void)startPlayback;
+- (void)handlePlaybackError:(id)arg1;
+- (void)cleanup;
+- (void)play;
+- (void)pause;
+- (void)seekToTime:(struct ?)arg1;
+- (void)stop;
+- (void)hideThumbnailIfReady;
+- (void)playerViewController:(id)arg1 willBeginFullScreenPresentationWithAnimationCoordinator:(id)arg2;
+- (void)playerViewController:(id)arg1 willEndFullScreenPresentationWithAnimationCoordinator:(id)arg2;
+- (id)mediaItem;
+- (void)setMediaItem:(id)arg1;
+- (id)delegate;
+- (void)setDelegate:(id)arg1;
+- (id)player;
+- (void)setPlayer:(id)arg1;
+- (BOOL)isPlaying;
+- (void)setIsPlaying:(BOOL)arg1;
+- (id)playerViewController;
+- (void)setPlayerViewController:(id)arg1;
+- (id)playerItem;
+- (void)setPlayerItem:(id)arg1;
+- (id)thumbnailView;
+- (void)setThumbnailView:(id)arg1;
+- (id)loadingIndicator;
+- (void)setLoadingIndicator:(id)arg1;
+- (BOOL)isActiveItem;
+- (void)setIsActiveItem:(BOOL)arg1;
+- (BOOL)isObservingPlayer;
+- (void)setIsObservingPlayer:(BOOL)arg1;
+- (BOOL)shouldHideInstantly;
+- (void)setShouldHideInstantly:(BOOL)arg1;
+- (BOOL)wasPlayingBeforeFullscreen;
+- (void)setWasPlayingBeforeFullscreen:(BOOL)arg1;
+- (id)timeObserver;
+- (void)setTimeObserver:(id)arg1;
+- (void).cxx_destruct;
+
+@end

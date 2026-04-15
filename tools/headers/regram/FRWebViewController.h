@@ -1,0 +1,92 @@
+@interface FRWebViewController : NSObject <WKNavigationDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply>
+
+@property (strong, nonatomic) WKWebView * webView;
+@property (strong, nonatomic) NSMutableURLRequest * request;
+@property (strong, nonatomic) UIActivityIndicatorView * loadingIndicator;
+@property (strong, nonatomic) UILabel * errorLabel;
+@property (strong, nonatomic) UIButton * retryButton;
+@property (strong, nonatomic) NSTimer * timeoutTimer;
+@property (strong, nonatomic) WKUserContentController * contentController;
+@property (nonatomic) BOOL activeHandlers;
+@property (copy, nonatomic) id /* block */ dataHandler;
+@property (copy, nonatomic) id /* block */ messageHandler;
+@property (copy, nonatomic) id /* block */ requestHandler;
+@property (copy, nonatomic) id /* block */ didDisappearHandler;
+@property (strong, nonatomic) UIColor * backgroundColor;
+@property (nonatomic) BOOL requireAuth;
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+
+{
+    BOOL _requireAuth;
+    BOOL _activeHandlers;
+    id /* block */ _dataHandler;
+    id /* block */ _messageHandler;
+    id /* block */ _requestHandler;
+    id /* block */ _didDisappearHandler;
+    UIColor * _backgroundColor;
+    WKWebView * _webView;
+    NSMutableURLRequest * _request;
+    UIActivityIndicatorView * _loadingIndicator;
+    UILabel * _errorLabel;
+    UIButton * _retryButton;
+    NSTimer * _timeoutTimer;
+    WKUserContentController * _contentController;
+}
+
+- (id)initWithTitle:(id)arg1 section:(id)arg2 aid:(id)arg3 pid:(id)arg4 version:(id)arg5 locale:(id)arg6;
+- (id)initWithURL:(id)arg1;
+- (void)viewWillAppear:(BOOL)arg1;
+- (void)viewWillDisappear:(BOOL)arg1;
+- (void)viewDidDisappear:(BOOL)arg1;
+- (void)dealloc;
+- (void)activateHandlers:(BOOL)arg1;
+- (void)viewDidLoad;
+- (void)loadPage;
+- (void)handleLoadTimeout;
+- (void)showErrorMessage:(id)arg1;
+- (void)showLoading;
+- (void)showWebView;
+- (void)webView:(id)arg1 didStartProvisionalNavigation:(id)arg2;
+- (void)webView:(id)arg1 didFinishNavigation:(id)arg2;
+- (void)webView:(id)arg1 didFailProvisionalNavigation:(id)arg2 withError:(id)arg3;
+- (void)webView:(id)arg1 didFailNavigation:(id)arg2 withError:(id)arg3;
+- (void)userContentController:(id)arg1 didReceiveScriptMessage:(id)arg2 replyHandler:(id /* block */)arg3;
+- (void)userContentController:(id)arg1 didReceiveScriptMessage:(id)arg2;
+- (void)sendDataChange:(id)arg1;
+- (void)sendMessage:(id)arg1 data:(id)arg2;
+- (id)toJSON:(id)arg1;
+- (id)sanitizeObject:(id)arg1;
+- (id /* block */)dataHandler;
+- (void)setDataHandler:(id /* block */)arg1;
+- (id /* block */)messageHandler;
+- (void)setMessageHandler:(id /* block */)arg1;
+- (id /* block */)requestHandler;
+- (void)setRequestHandler:(id /* block */)arg1;
+- (id /* block */)didDisappearHandler;
+- (void)setDidDisappearHandler:(id /* block */)arg1;
+- (id)backgroundColor;
+- (void)setBackgroundColor:(id)arg1;
+- (BOOL)requireAuth;
+- (void)setRequireAuth:(BOOL)arg1;
+- (id)webView;
+- (void)setWebView:(id)arg1;
+- (id)request;
+- (void)setRequest:(id)arg1;
+- (id)loadingIndicator;
+- (void)setLoadingIndicator:(id)arg1;
+- (id)errorLabel;
+- (void)setErrorLabel:(id)arg1;
+- (id)retryButton;
+- (void)setRetryButton:(id)arg1;
+- (id)timeoutTimer;
+- (void)setTimeoutTimer:(id)arg1;
+- (id)contentController;
+- (void)setContentController:(id)arg1;
+- (BOOL)activeHandlers;
+- (void)setActiveHandlers:(BOOL)arg1;
+- (void).cxx_destruct;
+
+@end

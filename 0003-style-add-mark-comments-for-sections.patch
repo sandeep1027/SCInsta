@@ -1,0 +1,239 @@
+From d7e224b402106e3fe0021e81ea1284c9be8e273d Mon Sep 17 00:00:00 2001
+From: SoCuul <socuul@socuul.dev>
+Date: Thu, 19 Mar 2026 17:07:40 -0700
+Subject: [PATCH 3/4] style: add mark comments for sections
+
+---
+ src/Tweak.x | 12 +++++++++---
+ src/Utils.h | 17 +++++++++--------
+ src/Utils.m | 54 ++++++++++++++++++++++++++++-------------------------
+ 3 files changed, 47 insertions(+), 36 deletions(-)
+
+diff --git a/src/Tweak.x b/src/Tweak.x
+index a99654c..21a5371 100644
+--- a/src/Tweak.x
++++ b/src/Tweak.x
+@@ -18,7 +18,7 @@ NSString *SCIVersionString = @"v1.2.0-dev";
+ // Variables that work across features
+ BOOL dmVisualMsgsViewedButtonEnabled = false;
+ 
+-// Tweak first-time setup
++// MARK: Tweak first-time setup
+ %hook IGInstagramAppDelegate
+ - (_Bool)application:(UIApplication *)application willFinishLaunchingWithOptions:(id)arg2 {
+     // Default SCInsta config
+@@ -93,6 +93,8 @@ BOOL dmVisualMsgsViewedButtonEnabled = false;
+ }
+ %end
+ 
++// MARK: Liquid glass
++
+ %hook IGDSLauncherConfig
+ - (_Bool)isLiquidGlassInAppNotificationEnabled {
+     return [SCIUtils liquidGlassEnabledBool:%orig];
+@@ -111,6 +113,8 @@ BOOL dmVisualMsgsViewedButtonEnabled = false;
+ }
+ %end
+ 
++// MARK: Bug reports
++
+ // Disable sending modded insta bug reports
+ %hook IGWindow
+ - (void)showDebugMenu {
+@@ -130,6 +134,8 @@ shouldPersistLastBugReportId:(id)arg6
+ }
+ %end
+ 
++// MARK: Screenshots
++
+ // Disable anti-screenshot feature on visual messages
+ %hook IGStoryViewerContainerView
+ - (void)setShouldBlockScreenshot:(BOOL)arg1 viewModel:(id)arg2 { VOID_HANDLESCREENSHOT(%orig); }
+@@ -190,7 +196,7 @@ shouldPersistLastBugReportId:(id)arg6
+ 
+ /////////////////////////////////////////////////////////////////////////////
+ 
+-// Hide items
++// MARK: Hide items
+ 
+ // Direct suggested chats (in search bar)
+ BOOL showSearchSectionLabelForTag(NSInteger tag) {
+@@ -600,7 +606,7 @@ BOOL showSearchSectionLabelForTag(NSInteger tag) {
+ 
+ /////////////////////////////////////////////////////////////////////////////
+ 
+-// Confirm buttons
++// MARK: Confirm buttons
+ 
+ %hook IGFeedItemUFICell
+ - (void)UFIButtonBarDidTapOnLike:(id)arg1 {
+diff --git a/src/Utils.h b/src/Utils.h
+index 91dc661..442c0ff 100644
+--- a/src/Utils.h
++++ b/src/Utils.h
+@@ -21,15 +21,22 @@
+ 
+ @interface SCIUtils : NSObject
+ 
++// Preferences
+ + (BOOL)getBoolPref:(NSString *)key;
+ + (double)getDoublePref:(NSString *)key;
+ + (NSString *)getStringPref:(NSString *)key;
+ 
++// Misc
+++ (NSString *)IGVersionString;
+++ (BOOL)isNotch;
++
+++ (BOOL)existingLongPressGestureRecognizerForView:(UIView *)view;
++
+ + (_Bool)liquidGlassEnabledBool:(_Bool)fallback;
+ 
+ + (void)cleanCache;
+ 
+-// Displaying View Controllers
++// Display View Controllers
+ + (void)showQuickLookVC:(NSArray<id> *)items;
+ + (void)showShareVC:(id)item;
+ + (void)showSettingsVC:(UIWindow *)window;
+@@ -51,17 +58,11 @@
+ + (NSURL *)getVideoUrl:(IGVideo *)video;
+ + (NSURL *)getVideoUrlForMedia:(IGMedia *)media;
+ 
+-// View Controllers
++// View Controller Helpers
+ + (UIViewController *)viewControllerForView:(UIView *)view;
+ + (UIViewController *)viewControllerForAncestralView:(UIView *)view;
+ + (UIViewController *)nearestViewControllerForView:(UIView *)view;
+ 
+-// Functions
+-+ (NSString *)IGVersionString;
+-+ (BOOL)isNotch;
+-
+-+ (BOOL)existingLongPressGestureRecognizerForView:(UIView *)view;
+-
+ // Alerts
+ + (BOOL)showConfirmation:(void(^)(void))okHandler title:(NSString *)title;
+ + (BOOL)showConfirmation:(void(^)(void))okHandler cancelHandler:(void(^)(void))cancelHandler title:(NSString *)title;
+diff --git a/src/Utils.m b/src/Utils.m
+index f91c598..9c167b5 100644
+--- a/src/Utils.m
++++ b/src/Utils.m
+@@ -18,6 +18,27 @@
+     return [[NSUserDefaults standardUserDefaults] stringForKey:key];
+ }
+ 
++// MARK: Misc
++
+++ (NSString *)IGVersionString {
++    return [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
++};
+++ (BOOL)isNotch {
++    return [[[UIApplication sharedApplication] keyWindow] safeAreaInsets].bottom > 0;
++};
++
+++ (BOOL)existingLongPressGestureRecognizerForView:(UIView *)view {
++    NSArray *allRecognizers = view.gestureRecognizers;
++
++    for (UIGestureRecognizer *recognizer in allRecognizers) {
++        if ([[recognizer class] isSubclassOfClass:[UILongPressGestureRecognizer class]]) {
++            return YES;
++        }
++    }
++
++    return NO;
++}
++
+ + (_Bool)liquidGlassEnabledBool:(_Bool)fallback {
+     BOOL setting = [SCIUtils getBoolPref:@"liquid_glass_surfaces"];
+     return setting ? true : fallback;
+@@ -72,7 +93,7 @@
+ 
+ }
+ 
+-// Displaying View Controllers
++// MARK: Display View Controllers
+ + (void)showQuickLookVC:(NSArray<id> *)items {
+     QLPreviewController *previewController = [[QLPreviewController alloc] init];
+     QuickLookDelegate *quickLookDelegate = [[QuickLookDelegate alloc] initWithPreviewItemURLs:items];
+@@ -97,12 +118,12 @@
+     [rootController presentViewController:navigationController animated:YES completion:nil];
+ }
+ 
+-// Colours
++// MARK: Colours
+ + (UIColor *)SCIColor_Primary {
+     return [UIColor colorWithRed:0/255.0 green:152/255.0 blue:254/255.0 alpha:1];
+ };
+ 
+-// Errors
++// MARK: Errors
+ + (NSError *)errorWithDescription:(NSString *)errorDesc {
+     return [self errorWithDescription:errorDesc code:1];
+ }
+@@ -125,7 +146,7 @@
+     return hud;
+ }
+ 
+-// Media
++// MARK: Media
+ + (NSURL *)getPhotoUrl:(IGPhoto *)photo {
+     if (!photo) return nil;
+ 
+@@ -167,7 +188,7 @@
+     return [SCIUtils getVideoUrl:video];
+ }
+ 
+-// View Controllers
++// MARK: View Controller Helpers
+ + (UIViewController *)viewControllerForView:(UIView *)view {
+     NSString *viewDelegate = @"viewDelegate";
+     if ([view respondsToSelector:NSSelectorFromString(viewDelegate)]) {
+@@ -191,26 +212,9 @@
+ }
+ 
+ // Functions
+-+ (NSString *)IGVersionString {
+-    return [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
+-};
+-+ (BOOL)isNotch {
+-    return [[[UIApplication sharedApplication] keyWindow] safeAreaInsets].bottom > 0;
+-};
+-
+-+ (BOOL)existingLongPressGestureRecognizerForView:(UIView *)view {
+-    NSArray *allRecognizers = view.gestureRecognizers;
+ 
+-    for (UIGestureRecognizer *recognizer in allRecognizers) {
+-        if ([[recognizer class] isSubclassOfClass:[UILongPressGestureRecognizer class]]) {
+-            return YES;
+-        }
+-    }
+-
+-    return NO;
+-}
+ 
+-// Alerts
++// MARK: Alerts
+ + (BOOL)showConfirmation:(void(^)(void))okHandler title:(NSString *)title {
+     UIAlertController* alert = [UIAlertController alertControllerWithTitle:title message:@"Are you sure?" preferredStyle:UIAlertControllerStyleAlert];
+     [alert addAction:[UIAlertAction actionWithTitle:@"Yes" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+@@ -253,7 +257,7 @@
+     [topMostController() presentViewController:alert animated:YES completion:nil];
+ };
+ 
+-// Toasts
++// MARK: Toasts
+ + (void)showToastForDuration:(double)duration title:(NSString *)title {
+     [SCIUtils showToastForDuration:duration title:title subtitle:nil];
+ }
+@@ -282,7 +286,7 @@
+     [toastPresenter showAlertWithViewModel:model isAnimated:true animationDuration:duration presentationPriority:0 tapActionBlock:nil presentedHandler:nil dismissedHandler:nil];
+ }
+ 
+-// Math
++// MARK: Math
+ + (NSUInteger)decimalPlacesInDouble:(double)value {
+     NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+     [formatter setNumberStyle:NSNumberFormatterDecimalStyle];
+-- 
+2.25.1
+

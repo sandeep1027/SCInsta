@@ -1,0 +1,3 @@
+@interface MSPLCrashUncaughtExceptionHandler : NSObject
+
+@end

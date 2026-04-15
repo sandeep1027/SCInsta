@@ -1,5 +1,7 @@
 #import "../../Utils.h"
 #import "../../InstagramHeaders.h"
+#import "SCIShareBlocklistManager.h"
+#import <objc/runtime.h>
 
 // Direct
 
@@ -538,7 +540,47 @@
 }
 %end
 
-// Share menu recipients
+// Helper: extract username from any share/recipient view model object
+static NSString *sciUsernameFromShareObject(id obj) {
+    if (!obj) return nil;
+
+    // Direct string keypaths (covers IGUser, IGUserFragment, etc.)
+    static NSArray *_kpaths;
+    if (!_kpaths) {
+        _kpaths = @[
+            @"username",
+            @"_username",
+            @"user.username",
+            @"recipient.username",
+            @"recipient.user.username",
+            @"thread.username",
+            @"viewModel.recipient.users",   // IGDirectRecipientCellViewModel → IGDirectShareRecipient
+            @"recipient.users",             // IGDirectShareRecipient.users direct
+        ];
+    }
+    for (NSString *kp in _kpaths) {
+        @try {
+            id val = [obj valueForKeyPath:kp];
+            if ([val isKindOfClass:[NSString class]] && ((NSString *)val).length) {
+                return (NSString *)val;
+            }
+            // If the keypath resolved to an array (e.g. recipient.users), grab the first user's username
+            if ([val isKindOfClass:[NSArray class]]) {
+                NSArray *arr = (NSArray *)val;
+                if (arr.count == 1) {
+                    @try {
+                        id uname = [arr.firstObject valueForKey:@"username"];
+                        if ([uname isKindOfClass:[NSString class]] && ((NSString *)uname).length)
+                            return (NSString *)uname;
+                    } @catch (...) {}
+                }
+            }
+        } @catch (...) {}
+    }
+    return nil;
+}
+
+// Share menu recipients (DM inbox send / forward)
 %hook IGDirectRecipientListViewController
 - (id)objectsForListAdapter:(id)arg1 {
     NSArray *originalObjs = %orig();
@@ -547,16 +589,24 @@
     for (id obj in originalObjs) {
         BOOL shouldHide = NO;
 
-        if ([SCIUtils getBoolPref:@"hide_meta_ai"]) {
-            if ([obj isKindOfClass:%c(IGDirectRecipientCellViewModel)]) {
+        if ([obj isKindOfClass:%c(IGDirectRecipientCellViewModel)]) {
+            id recipient = [obj recipient];
 
-                // Meta AI (catch-all)
-                if ([[[obj recipient] threadName] isEqualToString:@"Meta AI"]) {
+            // Meta AI
+            if ([SCIUtils getBoolPref:@"hide_meta_ai"]) {
+                if ([[recipient threadName] isEqualToString:@"Meta AI"]) {
                     NSLog(@"[SCInsta] Hiding meta ai suggested as recipient (share menu)");
-
                     shouldHide = YES;
                 }
+            }
 
+            // Share recipient blocklist
+            if (!shouldHide && [SCIUtils getBoolPref:@"hide_share_recipients"]) {
+                NSString *username = sciUsernameFromShareObject(recipient);
+                if (username.length && [[SCIShareBlocklistManager shared] isUsernameBlocked:username]) {
+                    NSLog(@"[SCInsta] Hiding blocked share recipient: %@", username);
+                    shouldHide = YES;
+                }
             }
         }
 
@@ -569,4 +619,163 @@
 
     return [filteredObjs copy];
 }
+%end
+
+// Share menu recipients — reel / post supershar "Suggested" row
+// The supershar uses IGDirectSupershareV3RecipientCellSectionController (Swift-mangled class)
+// to show each suggested recipient as a bubble. We filter by zeroing numberOfItems for blocked users.
+static const void *kSCISupershareBlockedKey  = &kSCISupershareBlockedKey;
+static const void *kSCISupershareUsernameKey = &kSCISupershareUsernameKey;
+
+// Extract username from a supershar cell (IGDirectSupershareV3Cell).
+// Path: cell.recipientCellViewModel.recipient.users[0].username
+static NSString *sciUsernameFromSupershareCell(id cell) {
+    @try {
+        id vm        = [cell valueForKey:@"recipientCellViewModel"];
+        id recipient = [vm   valueForKey:@"recipient"];
+        NSArray *users = [recipient valueForKey:@"users"];
+        if ([users isKindOfClass:[NSArray class]] && users.count == 1) {
+            id uname = [users.firstObject valueForKey:@"username"];
+            if ([uname isKindOfClass:[NSString class]] && ((NSString *)uname).length)
+                return (NSString *)uname;
+        }
+        // Fall back to generic helper (covers 1:1 DM paths on the view model)
+        NSString *fallback = sciUsernameFromShareObject(vm);
+        return fallback ?: sciUsernameFromShareObject(recipient);
+    } @catch (...) {}
+    return nil;
+}
+
+// Demangled: IGDirectSupershareSwiftV3.IGDirectSupershareV3RecipientCellSectionController
+%hook _TtC25IGDirectSupershareSwiftV350IGDirectSupershareV3RecipientCellSectionController
+
+- (void)didUpdateToObject:(id)object {
+    %orig;
+
+    // Store username for the long-press handler to read later.
+    // object = IGDirectRecipientCellViewModel; try it directly and via its recipient path.
+    NSString *username = sciUsernameFromShareObject(object);
+    if (!username) {
+        @try {
+            id recipient = [object valueForKey:@"recipient"];
+            username = sciUsernameFromShareObject(recipient);
+        } @catch (...) {}
+    }
+    if (!username) username = sciUsernameFromShareObject(self);
+    if (username)
+        objc_setAssociatedObject(self, kSCISupershareUsernameKey, username, OBJC_ASSOCIATION_COPY_NONATOMIC);
+
+    if (![SCIUtils getBoolPref:@"hide_share_recipients"]) {
+        objc_setAssociatedObject(self, kSCISupershareBlockedKey, @NO, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return;
+    }
+
+    BOOL blocked = username.length && [[SCIShareBlocklistManager shared] isUsernameBlocked:username];
+    if (blocked) NSLog(@"[SCInsta] Hiding blocked supershar recipient: %@", username);
+    objc_setAssociatedObject(self, kSCISupershareBlockedKey, @(blocked), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+- (NSInteger)numberOfItems {
+    NSNumber *blocked = objc_getAssociatedObject(self, kSCISupershareBlockedKey);
+    if ([blocked boolValue]) return 0;
+    return %orig;
+}
+
+- (CGSize)sizeForItemAtIndex:(NSInteger)index {
+    NSNumber *blocked = objc_getAssociatedObject(self, kSCISupershareBlockedKey);
+    if ([blocked boolValue]) return CGSizeZero;
+    return %orig;
+}
+
+%end
+
+// Long-press on a supershar recipient bubble → "Hide from share sheet" action.
+// Demangled: IGDirectSupershareSwiftV3.IGDirectSupershareV3Cell
+%hook _TtC25IGDirectSupershareSwiftV324IGDirectSupershareV3Cell
+
+- (void)handleLongPress:(id)gestureRecognizer {
+    if (![SCIUtils getBoolPref:@"hide_share_recipients"]) {
+        %orig;
+        return;
+    }
+
+    // Resolve username: try dedicated cell helper first, then the section controller's stored value.
+    NSString *username = sciUsernameFromSupershareCell(self);
+
+    // If cell KVC failed, walk the responder chain to find the section controller and use its stored username.
+    if (!username.length) {
+        UIResponder *r = (UIResponder *)self;
+        while (r) {
+            // The section controller is not a UIResponder, but it's the collectionView's dataSource/delegate.
+            // Try to grab from the parent UICollectionView's visibleCells' section controller lookup.
+            // Simpler: check if parent UICollectionViewCell holds a reference.
+            if ([r isKindOfClass:[UICollectionView class]]) {
+                UICollectionView *cv = (UICollectionView *)r;
+                id ds = cv.dataSource;
+                // IGListAdapter is the dataSource — walk its sectionControllers
+                @try {
+                    NSArray *scs = [ds valueForKey:@"sectionControllers"];
+                    for (id sc in scs) {
+                        NSString *stored = objc_getAssociatedObject(sc, kSCISupershareUsernameKey);
+                        if (stored.length) { username = stored; break; }
+                    }
+                } @catch (...) {}
+                break;
+            }
+            r = r.nextResponder;
+        }
+    }
+
+    if (!username.length) {
+        %orig;
+        return;
+    }
+
+    // Walk responder chain to find the share sheet VC so we can dismiss it after blocking.
+    UIViewController *sheetVC = nil;
+    UIResponder *r = (UIResponder *)self;
+    while (r) {
+        if ([r isKindOfClass:[UIViewController class]]) {
+            UIViewController *vc = (UIViewController *)r;
+            if (vc.presentingViewController) {
+                sheetVC = vc;
+                break;
+            }
+        }
+        r = r.nextResponder;
+    }
+
+    BOOL alreadyBlocked = [[SCIShareBlocklistManager shared] isUsernameBlocked:username];
+    NSString *capturedUsername = username;
+    UIViewController *__weak weakSheet = sheetVC;
+
+    NSString *title   = alreadyBlocked ? @"Unhide from Share Sheet" : @"Hide from Share Sheet";
+    NSString *message = alreadyBlocked
+        ? [NSString stringWithFormat:@"@%@ will reappear in the share sheet.", username]
+        : [NSString stringWithFormat:@"@%@ will no longer appear when you share reels or posts.", username];
+
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title
+                                                                    message:message
+                                                             preferredStyle:UIAlertControllerStyleAlert];
+
+    UIAlertActionStyle actionStyle = alreadyBlocked ? UIAlertActionStyleDefault : UIAlertActionStyleDestructive;
+    NSString *actionTitle = alreadyBlocked ? @"Unhide" : @"Hide";
+
+    [alert addAction:[UIAlertAction actionWithTitle:actionTitle style:actionStyle handler:^(UIAlertAction *a) {
+        if (alreadyBlocked) {
+            [[SCIShareBlocklistManager shared] unblockUsername:capturedUsername];
+        } else {
+            [[SCIShareBlocklistManager shared] blockUsername:capturedUsername];
+            // Dismiss the share sheet so the blocked user disappears on next open.
+            UIViewController *sheet = weakSheet;
+            if (sheet) {
+                [sheet.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+            }
+        }
+    }]];
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [topMostController() presentViewController:alert animated:YES completion:nil];
+}
+
 %end

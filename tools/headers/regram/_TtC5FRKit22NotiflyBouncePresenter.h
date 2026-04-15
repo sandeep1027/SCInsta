@@ -1,0 +1,3 @@
+@interface _TtC5FRKit22NotiflyBouncePresenter : _TtC5FRKit23NotiflyDefaultPresenter
+
+@end

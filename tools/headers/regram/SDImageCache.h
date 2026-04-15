@@ -1,0 +1,97 @@
+@interface SDImageCache : NSObject <SDImageCache>
+
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+@property (strong, nonatomic) id<SDMemoryCache> memoryCache;
+@property (strong, nonatomic) id<SDDiskCache> diskCache;
+@property (copy, nonatomic) SDImageCacheConfig * config;
+@property (copy, nonatomic) NSString * diskCachePath;
+@property (strong, nonatomic) NSObject<OS_dispatch_queue> * ioQueue;
+@property (copy, nonatomic) id /* block */ additionalCachePathBlock;
+
+{
+    SDImageCacheConfig * _config;
+    id<SDMemoryCache> _memoryCache;
+    id<SDDiskCache> _diskCache;
+    NSString * _diskCachePath;
+    id /* block */ _additionalCachePathBlock;
+    NSObject<OS_dispatch_queue> * _ioQueue;
+}
+
++ (id)sharedImageCache;
++ (id)defaultDiskCacheDirectory;
++ (void)setDefaultDiskCacheDirectory:(id)arg1;
++ (id)userCacheDirectory;
++ (unsigned long long)imageOptionsFromCacheOptions:(unsigned long long)arg1;
+- (id)queryImageForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3 completion:(id /* block */)arg4;
+- (id)queryImageForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3 cacheType:(long long)arg4 completion:(id /* block */)arg5;
+- (void)storeImage:(id)arg1 imageData:(id)arg2 forKey:(id)arg3 cacheType:(long long)arg4 completion:(id /* block */)arg5;
+- (void)removeImageForKey:(id)arg1 cacheType:(long long)arg2 completion:(id /* block */)arg3;
+- (void)containsImageForKey:(id)arg1 cacheType:(long long)arg2 completion:(id /* block */)arg3;
+- (void)clearWithCacheType:(long long)arg1 completion:(id /* block */)arg2;
+- (id)init;
+- (id)initWithNamespace:(id)arg1;
+- (id)initWithNamespace:(id)arg1 diskCacheDirectory:(id)arg2;
+- (id)initWithNamespace:(id)arg1 diskCacheDirectory:(id)arg2 config:(id)arg3;
+- (void)dealloc;
+- (id)cachePathForKey:(id)arg1;
+- (void)migrateDiskCacheDirectory;
+- (void)storeImage:(id)arg1 forKey:(id)arg2 completion:(id /* block */)arg3;
+- (void)storeImage:(id)arg1 forKey:(id)arg2 toDisk:(BOOL)arg3 completion:(id /* block */)arg4;
+- (void)storeImageData:(id)arg1 forKey:(id)arg2 completion:(id /* block */)arg3;
+- (void)storeImage:(id)arg1 imageData:(id)arg2 forKey:(id)arg3 toDisk:(BOOL)arg4 completion:(id /* block */)arg5;
+- (void)storeImage:(id)arg1 imageData:(id)arg2 forKey:(id)arg3 options:(unsigned long long)arg4 context:(id)arg5 cacheType:(long long)arg6 completion:(id /* block */)arg7;
+- (void)_archivedDataWithImage:(id)arg1 forKey:(id)arg2;
+- (void)storeImageToMemory:(id)arg1 forKey:(id)arg2;
+- (void)storeImageDataToDisk:(id)arg1 forKey:(id)arg2;
+- (void)_storeImageDataToDisk:(id)arg1 forKey:(id)arg2;
+- (void)diskImageExistsWithKey:(id)arg1 completion:(id /* block */)arg2;
+- (BOOL)diskImageDataExistsWithKey:(id)arg1;
+- (BOOL)_diskImageDataExistsWithKey:(id)arg1;
+- (void)diskImageDataQueryForKey:(id)arg1 completion:(id /* block */)arg2;
+- (id)diskImageDataForKey:(id)arg1;
+- (id)imageFromMemoryCacheForKey:(id)arg1;
+- (id)imageFromDiskCacheForKey:(id)arg1;
+- (id)imageFromDiskCacheForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3;
+- (id)imageFromCacheForKey:(id)arg1;
+- (id)imageFromCacheForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3;
+- (id)diskImageDataBySearchingAllPathsForKey:(id)arg1;
+- (id)diskImageForKey:(id)arg1;
+- (id)diskImageForKey:(id)arg1 data:(id)arg2 options:(unsigned long long)arg3 context:(id)arg4;
+- (void)_syncDiskToMemoryWithImage:(id)arg1 forKey:(id)arg2;
+- (void)_unarchiveObjectWithImage:(id)arg1 forKey:(id)arg2;
+- (id)queryCacheOperationForKey:(id)arg1 done:(id /* block */)arg2;
+- (id)queryCacheOperationForKey:(id)arg1 options:(unsigned long long)arg2 done:(id /* block */)arg3;
+- (id)queryCacheOperationForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3 done:(id /* block */)arg4;
+- (id)queryCacheOperationForKey:(id)arg1 options:(unsigned long long)arg2 context:(id)arg3 cacheType:(long long)arg4 done:(id /* block */)arg5;
+- (void)removeImageForKey:(id)arg1 withCompletion:(id /* block */)arg2;
+- (void)removeImageForKey:(id)arg1 fromDisk:(BOOL)arg2 withCompletion:(id /* block */)arg3;
+- (void)removeImageForKey:(id)arg1 fromMemory:(BOOL)arg2 fromDisk:(BOOL)arg3 withCompletion:(id /* block */)arg4;
+- (void)removeImageFromMemoryForKey:(id)arg1;
+- (void)removeImageFromDiskForKey:(id)arg1;
+- (void)_removeImageFromDiskForKey:(id)arg1;
+- (void)clearMemory;
+- (void)clearDiskOnCompletion:(id /* block */)arg1;
+- (void)deleteOldFilesWithCompletionBlock:(id /* block */)arg1;
+- (void)applicationWillTerminate:(id)arg1;
+- (void)applicationDidEnterBackground:(id)arg1;
+- (unsigned long long)totalDiskSize;
+- (unsigned long long)totalDiskCount;
+- (void)calculateSizeWithCompletionBlock:(id /* block */)arg1;
+- (id)config;
+- (void)setConfig:(id)arg1;
+- (id)memoryCache;
+- (void)setMemoryCache:(id)arg1;
+- (id)diskCache;
+- (void)setDiskCache:(id)arg1;
+- (id)diskCachePath;
+- (void)setDiskCachePath:(id)arg1;
+- (id /* block */)additionalCachePathBlock;
+- (void)setAdditionalCachePathBlock:(id /* block */)arg1;
+- (id)ioQueue;
+- (void)setIoQueue:(id)arg1;
+- (void).cxx_destruct;
+
+@end

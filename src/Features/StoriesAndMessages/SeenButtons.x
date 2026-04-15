@@ -1,6 +1,7 @@
 #import "../../InstagramHeaders.h"
 #import "../../Tweak.h"
 #import "../../Utils.h"
+#import "SCISeenReceiptsManager.h"
 
 // Seen buttons (in DMs)
 // - Enables no seen for messages
@@ -67,6 +68,23 @@
 // Messages seen logic
 %hook IGDirectThreadViewListAdapterDataSource
 - (BOOL)shouldUpdateLastSeenMessage {
+    // Per-chat seen receipts mode
+    SCISeenReceiptsManager *srMgr = [SCISeenReceiptsManager shared];
+    if (srMgr.mode != SCISeenReceiptsModeAll) {
+        // Get current thread ID
+        NSString *threadId = nil;
+        @try {
+            id ds = self;
+            threadId = [ds valueForKey:@"threadId"];
+            if (!threadId) threadId = [ds valueForKey:@"_threadId"];
+            if (!threadId) threadId = [[ds valueForKey:@"thread"] valueForKey:@"threadId"];
+        } @catch (...) {}
+
+        if (threadId.length) {
+            return [srMgr shouldSendSeenForThreadID:threadId];
+        }
+    }
+
     if ([SCIUtils getBoolPref:@"remove_lastseen"]) {
         return false;
     }

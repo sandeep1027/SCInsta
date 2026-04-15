@@ -41,6 +41,7 @@ static void initDownloaders () {
 
     // Get photo instance
     IGPhoto *photo;
+    NSArray *carouselMedia = nil;
 
     if ([self.delegate isKindOfClass:%c(IGFeedItemPhotoCell)]) {
         IGFeedItemPhotoCellConfiguration *_configuration = MSHookIvar<IGFeedItemPhotoCellConfiguration *>(self.delegate, "_configuration");
@@ -52,17 +53,72 @@ static void initDownloaders () {
         IGFeedItemPagePhotoCell *pagePhotoCell = self.delegate;
 
         photo = pagePhotoCell.pagePhotoPost.photo;
+
+        // Check if parent post is a carousel (multi-image/video)
+        id post = pagePhotoCell.post;
+        if (post && [post respondsToSelector:@selector(carouselMedia)]) {
+            NSArray *carousel = [post carouselMedia];
+            if (carousel.count > 1) {
+                carouselMedia = carousel;
+            }
+        }
     }
 
     NSURL *photoUrl = [SCIUtils getPhotoUrl:photo];
     if (!photoUrl) {
         [SCIUtils showErrorHUDWithDescription:@"Could not extract photo url from post"];
-        
         return;
     }
 
-    // Download image & show in share menu
     initDownloaders();
+
+    // If this is a carousel and "Download All" is enabled, offer choice
+    if (carouselMedia && [SCIUtils getBoolPref:@"dw_carousel_all"]) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Download"
+                                                                       message:[NSString stringWithFormat:@"Download just this image or all %lu in the post?", (unsigned long)carouselMedia.count]
+                                                                preferredStyle:UIAlertControllerStyleActionSheet];
+
+        [alert addAction:[UIAlertAction actionWithTitle:@"Download This Image"
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) {
+            [imageDownloadDelegate downloadFileWithURL:photoUrl
+                                         fileExtension:[[photoUrl lastPathComponent] pathExtension]
+                                              hudLabel:nil];
+        }]];
+
+        [alert addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:@"Download All %lu", (unsigned long)carouselMedia.count]
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) {
+            SCIDownloadDelegate *bulkDelegate = [[SCIDownloadDelegate alloc] initWithAction:share showProgress:YES];
+            for (IGMedia *child in carouselMedia) {
+                NSURL *url = [SCIUtils getVideoUrlForMedia:child];
+                if (url) {
+                    [bulkDelegate downloadFileWithURL:url
+                                       fileExtension:[[url lastPathComponent] pathExtension]
+                                            hudLabel:nil];
+                } else {
+                    url = [SCIUtils getPhotoUrlForMedia:child];
+                    if (url) {
+                        [bulkDelegate downloadFileWithURL:url
+                                           fileExtension:[[url lastPathComponent] pathExtension]
+                                                hudLabel:nil];
+                    }
+                }
+            }
+        }]];
+
+        [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+
+        UIViewController *vc = [SCIUtils nearestViewControllerForView:self];
+        if (alert.popoverPresentationController) {
+            alert.popoverPresentationController.sourceView = self;
+            alert.popoverPresentationController.sourceRect = self.bounds;
+        }
+        [vc presentViewController:alert animated:YES completion:nil];
+        return;
+    }
+
+    // Single image download
     [imageDownloadDelegate downloadFileWithURL:photoUrl
                                  fileExtension:[[photoUrl lastPathComponent]pathExtension]
                                       hudLabel:nil];

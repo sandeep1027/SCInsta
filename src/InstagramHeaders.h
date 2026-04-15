@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #include <objc/NSObject.h>
 #import <UIKit/UIKit.h>
+#import <UserNotifications/UserNotifications.h>
 #import "../modules/JGProgressHUD/JGProgressHUD.h"
 
 #ifdef __cplusplus
@@ -35,6 +36,8 @@
 
 @interface IGMainFeedAppHeaderController : UIViewController
 - (void)_superPresentViewController:(UIViewController *)viewController animated:(BOOL)animated completion:(id)completion; // new
+- (void)sciAddFeedHeaderShortcutButton;
+- (void)sciHeaderButtonTapped:(UIBarButtonItem *)sender;
 @end
 
 @interface IGShimmeringGridView : UIView
@@ -91,6 +94,8 @@
 @interface IGMedia : IGBaseMedia
 @property(readonly) IGVideo *video;
 @property(readonly) IGPhoto *photo;
+@property(readonly, nonatomic) NSArray *carouselMedia; // child media for carousel posts
+@property(copy) NSString *code;                        // shortcode for permalink
 @end
 
 @interface IGPostItem : NSObject
@@ -106,8 +111,38 @@
 @interface IGFeedItem : NSObject
 @property long long likeCount;
 @property(readonly) IGVideo *video;
+@property(readonly) NSArray *carouselMedia; // array of IGMedia children for carousel posts
+@property(copy) NSString *code;             // shortcode, e.g. "BqIH0b-Asyn"
 - (BOOL)isSponsored;
 - (BOOL)isSponsoredApp;
+@end
+
+// Direct Message photo model
+@interface IGDirectPhoto : NSObject
+- (NSURL *)imageURLForWidth:(CGFloat)width;
+@end
+
+// Direct Message video model
+@interface IGDirectVideo : NSObject
+- (NSArray *)allVideoURLs;
+- (NSArray *)sortedVideoURLsBySize;
+@end
+
+// View models for DM media bubbles
+@interface IGDirectPhotoMessageViewModel : NSObject
+@property(readonly, nonatomic) IGDirectPhoto *photo;
+@end
+
+@interface IGDirectPhotoMessageBubbleViewModel : NSObject
+@property(readonly, nonatomic) IGDirectPhotoMessageViewModel *messageViewModel;
+@end
+
+@interface IGDirectVideoMessageViewModel : NSObject
+@property(readonly, nonatomic) IGDirectVideo *video;
+@end
+
+@interface IGDirectVideoMessageBubbleViewModel : NSObject
+@property(readonly, nonatomic) IGDirectVideoMessageViewModel *messageViewModel;
 @end
 
 @interface IGImageView : UIImageView
@@ -160,6 +195,19 @@
 - (void)addLongPressGestureRecognizer; // new
 @end
 
+@interface IGProfileBioView : UIView
+- (void)sciHandleCopyBioLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+@interface IGProfileHeaderView : UIView
+- (void)sciHandleCopyProfileInfoLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+@interface IGActivityStatusSetting : NSObject
+- (BOOL)isEnabled;
+- (void)setEnabled:(BOOL)enabled;
+@end
+
 @interface IGImageProgressView : UIView
 @property(retain, nonatomic) IGImageSpecifier *imageSpecifier;
 @end
@@ -208,11 +256,21 @@
 @interface IGUser : NSObject
 @property NSInteger followStatus;
 @property(copy) NSString *username;
+@property(copy) NSString *fullName;
+@property(copy) NSString *pk;
+@property(copy) NSString *biography;
 @property BOOL followsCurrentUser;
+@end
+
+@interface IGUsernameLabel : UILabel
 @end
 
 @interface IGFollowController : NSObject 
 @property IGUser *user;
+@end
+
+@interface IGDiscoverPeopleButtonGroupView : UIView
+@property (nonatomic, strong) IGUser *user;
 @end
 
 @interface IGCoreTextView : UIView
@@ -267,11 +325,12 @@
 
 @interface IGDirectShareRecipient : NSObject
 - (NSString *)threadName;
+- (NSString *)threadId;      // same thread ID used by IGDirectThread
 - (BOOL)isBroadcastChannel;
 @end
 
 @interface IGDirectRecipientCellViewModel : NSObject
-- (id)recipient;
+- (IGDirectShareRecipient *)recipient;
 - (NSInteger)sectionType;
 @end
 
@@ -466,8 +525,11 @@
 @interface IGDSMenuItem : NSObject
 @end
 
+@class IGDirectThread;
 @interface IGDirectThreadViewController : UIViewController
 - (void)markLastMessageAsSeen;
+@property (nonatomic, strong, readonly) IGDirectThread *thread;
+@property (nonatomic, copy, readonly) NSString *threadId;
 @end
 
 @interface IGTabBarButton : UIButton
@@ -607,4 +669,122 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 - (void)showExplorer;
 - (void)hideExplorer;
 - (void)toggleExplorer;
+@end
+// ─── Hidden Chats feature ───────────────────────────────────────────────────
+
+// DM inbox data source — provides thread items for the main inbox list
+@interface IGDirectInboxDataSource : NSObject
+- (NSArray *)inboxThreadItems;
+- (NSInteger)numberOfInboxThreadItems;
+@end
+
+// Archived inbox data source
+@interface IGDirectArchivedInboxDataSource : NSObject
+- (NSArray *)inboxThreadItems;
+@end
+
+// Search data source inside DMs
+@interface IGDirectInboxSearchDataSource : NSObject
+- (NSArray *)threadResults;
+@end
+
+// The main DM inbox view controller (has UISearchBarDelegate)
+@interface IGDirectInboxViewController : UIViewController <UISearchBarDelegate>
+- (UICollectionView *)collectionView;
+- (UITableView *)tableView;
+@end
+
+// Individual inbox collection view cell (long-press target)
+@interface IGDirectInboxCollectionViewCell : UICollectionViewCell
+- (id)viewModel;
+- (id)thread;
+@end
+
+// A single DM thread object — provides threadId
+@interface IGDirectThread : NSObject
+- (NSString *)threadId;
+- (NSString *)title;         // group thread title (non-nil for named group chats)
+- (NSString *)threadName;    // alias used in some IG versions
+@end
+
+// Notification manager — handles willPresent callbacks
+@interface IGNotificationManager : NSObject
+@end
+
+// ─── Feed / comments ───────────────────────────────────────────────────────────
+@interface IGCommentTableViewCell : UITableViewCell
+@end
+
+@interface IGCommentView : UIView
+@end
+
+@interface IGCommentGifStickerView : UIView
+@end
+
+@interface IGCommentAnimatedStickerView : UIView
+@end
+
+@interface IGFeedItemHeaderView : UIView
+- (void)setTimestampText:(NSString *)timestamp;
+@end
+
+@interface IGTimeLabel : UILabel
+- (void)setTimestamp:(NSNumber *)ts;
+@end
+
+// ─── DM audio / animated media ───────────────────────────────────────────────
+@interface IGDirectVoiceMessageBubbleView : UIView
+- (void)sciDMAudioLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+@interface IGDirectAudioMessageBubbleView : UIView
+- (void)sciDMAudioLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+@interface IGDirectAnimatedMediaBubbleView : UIView
+- (void)sciHandleGifLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+@interface IGDirectGiphyMessageBubbleView : UIView
+- (void)sciHandleGifLongPress:(UILongPressGestureRecognizer *)sender; // new
+@end
+
+// ─── Reels ─────────────────────────────────────────────────────────────────────
+@interface IGLockedReelViewController : UIViewController
+@end
+
+@interface IGAgeGateViewController : UIViewController
+@end
+
+@interface IGSensitiveContentInterstitialViewController : UIViewController
+@end
+
+@interface IGReelItemViewModel : NSObject
+- (BOOL)isLocked;
+- (BOOL)isAgeGated;
+@end
+
+// ─── Story viewers ─────────────────────────────────────────────────────────────
+@interface IGStoryViewersViewController : UIViewController
+@end
+
+@interface IGArchiveStoryViewersViewController : UIViewController
+@end
+
+@interface IGReelViewersViewController : UIViewController
+@end
+
+@interface IGStoryViewerViewModel : NSObject
+- (void)markStorySeen:(id)story;
+@end
+
+// ─── DM share sheet ────────────────────────────────────────────────────────────
+@interface IGDirectShareSheetViewController : UIViewController
+@end
+
+
+
+// ─── DM message section controllers ─────────────────────────────────────────
+@interface IGDirectTextMessageSectionController : NSObject
+- (NSArray *)menuItems;
 @end

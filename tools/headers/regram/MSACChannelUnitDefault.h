@@ -1,0 +1,96 @@
+@interface MSACChannelUnitDefault : NSObject <MSACChannelUnitProtocol>
+
+@property (strong, nonatomic) NSHashTable * pausedIdentifyingObjects;
+@property (strong, nonatomic) NSMutableSet * pausedTargetKeys;
+@property (strong, nonatomic) NSHashTable * delegates;
+@property (strong, nonatomic) id<MSACIngestionProtocol> ingestion;
+@property (strong, nonatomic) id<MSACStorage> storage;
+@property (strong, nonatomic) NSObject<OS_dispatch_source> * timerSource;
+@property (nonatomic) unsigned long long itemsCount;
+@property (strong, nonatomic) NSMutableArray * pendingBatchIds;
+@property (nonatomic) BOOL availableBatchFromStorage;
+@property (nonatomic) BOOL pendingBatchQueueFull;
+@property (nonatomic) BOOL enabled;
+@property (nonatomic) BOOL paused;
+@property (nonatomic) BOOL discardLogs;
+@property (strong, nonatomic) MSACChannelUnitConfiguration * configuration;
+@property (strong, nonatomic) NSObject<OS_dispatch_queue> * logsDispatchQueue;
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString * description;
+@property (readonly, copy) NSString * debugDescription;
+
+{
+    BOOL _availableBatchFromStorage;
+    BOOL _pendingBatchQueueFull;
+    BOOL _enabled;
+    BOOL _paused;
+    BOOL _discardLogs;
+    MSACChannelUnitConfiguration * _configuration;
+    NSObject<OS_dispatch_queue> * _logsDispatchQueue;
+    NSHashTable * _delegates;
+    id<MSACIngestionProtocol> _ingestion;
+    id<MSACStorage> _storage;
+    NSObject<OS_dispatch_source> * _timerSource;
+    unsigned long long _itemsCount;
+    NSMutableArray * _pendingBatchIds;
+    NSHashTable * _pausedIdentifyingObjects;
+    NSMutableSet * _pausedTargetKeys;
+}
+
+- (id)init;
+- (id)initWithIngestion:(id)arg1 storage:(id)arg2 configuration:(id)arg3 logsDispatchQueue:(id)arg4;
+- (void)addDelegate:(id)arg1;
+- (void)removeDelegate:(id)arg1;
+- (void)enqueueItem:(id)arg1 flags:(unsigned long long)arg2;
+- (void)sendLogContainer:(id)arg1;
+- (void)flushQueue;
+- (void)checkPendingLogs;
+- (void)startTimer:(unsigned long long)arg1;
+- (unsigned long long)resolveFlushInterval;
+- (id)oldestPendingLogTimestampKey;
+- (void)resetTimer;
+- (void)setEnabled:(BOOL)arg1 andDeleteDataOnDisabled:(BOOL)arg2;
+- (void)pauseWithIdentifyingObject:(id)arg1;
+- (void)resumeWithIdentifyingObject:(id)arg1;
+- (void)pauseWithIdentifyingObjectSync:(id)arg1;
+- (void)resumeWithIdentifyingObjectSync:(id)arg1;
+- (void)pauseSendingLogsWithToken:(id)arg1;
+- (void)resumeSendingLogsWithToken:(id)arg1;
+- (void)deleteAllLogsWithError:(id)arg1;
+- (void)deleteAllLogsWithErrorSync:(id)arg1;
+- (void)enumerateDelegatesForSelector:(SEL)arg1 withBlock:(id /* block */)arg2;
+- (void)notifyFailureBeforeSendingForItem:(id)arg1 withError:(id)arg2;
+- (id)configuration;
+- (void)setConfiguration:(id)arg1;
+- (id)logsDispatchQueue;
+- (void)setLogsDispatchQueue:(id)arg1;
+- (id)delegates;
+- (void)setDelegates:(id)arg1;
+- (id)ingestion;
+- (void)setIngestion:(id)arg1;
+- (id)storage;
+- (void)setStorage:(id)arg1;
+- (id)timerSource;
+- (void)setTimerSource:(id)arg1;
+- (unsigned long long)itemsCount;
+- (void)setItemsCount:(unsigned long long)arg1;
+- (id)pendingBatchIds;
+- (void)setPendingBatchIds:(id)arg1;
+- (BOOL)availableBatchFromStorage;
+- (void)setAvailableBatchFromStorage:(BOOL)arg1;
+- (BOOL)pendingBatchQueueFull;
+- (void)setPendingBatchQueueFull:(BOOL)arg1;
+- (BOOL)isEnabled;
+- (void)setEnabled:(BOOL)arg1;
+- (BOOL)isPaused;
+- (void)setPaused:(BOOL)arg1;
+- (BOOL)discardLogs;
+- (void)setDiscardLogs:(BOOL)arg1;
+- (id)pausedIdentifyingObjects;
+- (void)setPausedIdentifyingObjects:(id)arg1;
+- (id)pausedTargetKeys;
+- (void)setPausedTargetKeys:(id)arg1;
+- (void).cxx_destruct;
+
+@end
