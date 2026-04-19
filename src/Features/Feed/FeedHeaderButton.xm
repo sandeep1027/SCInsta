@@ -22,12 +22,14 @@ static NSString *sciHeaderButtonIcon(void) {
     return @"gearshape"; // default: settings
 }
 
-%hook IGMainFeedAppHeaderController
+// IG421: IGMainFeedAppHeaderController is gone; IGMainFeedViewController is the
+// main feed view controller and owns the navigation item.
+%hook IGMainFeedViewController
 
 - (void)viewDidLoad {
     %orig;
     if ([SCIUtils getBoolPref:@"feed_header_button"])
-        [self sciAddFeedHeaderShortcutButton];
+        [(id)self sciAddFeedHeaderShortcutButton];
 }
 
 %new - (void)sciAddFeedHeaderShortcutButton {

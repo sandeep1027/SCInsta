@@ -42,46 +42,27 @@ static void sciDownloadAudio(UIView *bubbleView) {
     [dl downloadFileWithURL:audioURL fileExtension:ext hudLabel:@"Downloading audio\u2026"];
 }
 
-// ─── Obj-C class name (most likely) ──────────────────────────────────────────
-%hook IGDirectVoiceMessageBubbleView
+// ─── IG421 Swift class (covers both voice and audio messages) ────────────────
+%hook _TtC22IGDirectAudioMessageUI30IGDirectAudioMessageBubbleView
 
 - (void)didMoveToSuperview {
     %orig;
     if (![SCIUtils getBoolPref:@"dm_download_audio"]) return;
-    if (![self superview]) return;
-    if ([SCIUtils existingLongPressGestureRecognizerForView:self]) return;
+    if (![(UIView *)self superview]) return;
+    if ([SCIUtils existingLongPressGestureRecognizerForView:(UIView *)self]) return;
 
     UILongPressGestureRecognizer *gr = [[UILongPressGestureRecognizer alloc]
         initWithTarget:self action:@selector(sciDMAudioLongPress:)];
     gr.minimumPressDuration = 0.6;
-    [self addGestureRecognizer:gr];
+    [(UIView *)self addGestureRecognizer:gr];
 }
 
 %new - (void)sciDMAudioLongPress:(UILongPressGestureRecognizer *)sender {
     if (sender.state != UIGestureRecognizerStateBegan) return;
-    sciDownloadAudio(self);
+    sciDownloadAudio((UIView *)self);
 }
 
 %end
 
-// ─── Alternate Swift-mangled name ─────────────────────────────────────────────
-%hook IGDirectAudioMessageBubbleView
-
-- (void)didMoveToSuperview {
-    %orig;
-    if (![SCIUtils getBoolPref:@"dm_download_audio"]) return;
-    if (![self superview]) return;
-    if ([SCIUtils existingLongPressGestureRecognizerForView:self]) return;
-
-    UILongPressGestureRecognizer *gr = [[UILongPressGestureRecognizer alloc]
-        initWithTarget:self action:@selector(sciDMAudioLongPress:)];
-    gr.minimumPressDuration = 0.6;
-    [self addGestureRecognizer:gr];
-}
-
-%new - (void)sciDMAudioLongPress:(UILongPressGestureRecognizer *)sender {
-    if (sender.state != UIGestureRecognizerStateBegan) return;
-    sciDownloadAudio(self);
-}
-
-%end
+// (IGDirectVoiceMessageBubbleView and IGDirectAudioMessageBubbleView are gone in IG421;
+//  both are covered by _TtC22IGDirectAudioMessageUI30IGDirectAudioMessageBubbleView above)

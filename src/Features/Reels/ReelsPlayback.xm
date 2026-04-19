@@ -53,20 +53,20 @@
 %end
 
 // * Disable volume/mute button triggering unmutes
-%hook IGAudioStatusAnnouncer
-- (void)_muteSwitchStateChanged:(id)changed {
+%hook IGVideoPlaybackAudioController
+- (void)_handleMuteSwitchStateChangedNotification:(id)notification {
     if (![SCIUtils getBoolPref:@"disable_auto_unmuting_reels"]) {
-        %orig(changed);
+        %orig(notification);
     }
 }
-- (void)_didPressVolumeButton:(id)button {
+- (void)_handleDidPressVolumeButtonNotification:(id)notification {
     if (![SCIUtils getBoolPref:@"disable_auto_unmuting_reels"]) {
-        %orig(button);
+        %orig(notification);
     }
 }
-- (void)_didUnplugHeadphones:(id)headphones {
+- (void)_handleDidUnplugHeadphonesNotification:(id)notification {
     if (![SCIUtils getBoolPref:@"disable_auto_unmuting_reels"]) {
-        %orig(headphones);
+        %orig(notification);
     }
 }
 %end

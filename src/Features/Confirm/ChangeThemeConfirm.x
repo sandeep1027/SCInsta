@@ -22,7 +22,7 @@
 }
 %end
 
-%hook IGDirectThreadThemeKitSwift.IGDirectThreadThemePreviewController
+%hook _TtC27IGDirectThreadThemeKitSwift36IGDirectThreadThemePreviewController
 - (void)primaryButtonTapped {
     if ([SCIUtils getBoolPref:@"change_direct_theme_confirm"]) {
         NSLog(@"[SCInsta] Confirm change direct theme triggered");

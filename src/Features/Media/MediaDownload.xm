@@ -126,12 +126,13 @@ static void initDownloaders () {
 %end
 
 // Download feed videos
-%hook IGModernFeedVideoCell.IGModernFeedVideoCell
+// IG421: class moved to Swift module _TtC21IGModernFeedVideoCell
+%hook _TtC21IGModernFeedVideoCell21IGModernFeedVideoCell
 - (void)didMoveToSuperview {
     %orig;
 
     if ([SCIUtils getBoolPref:@"dw_feed_posts"]) {
-        [self addLongPressGestureRecognizer];
+        [(id)self addLongPressGestureRecognizer];
     }
 
     return;
@@ -143,12 +144,13 @@ static void initDownloaders () {
     longPress.minimumPressDuration = [SCIUtils getDoublePref:@"dw_finger_duration"];
     longPress.numberOfTouchesRequired = [SCIUtils getDoublePref:@"dw_finger_count"];
 
-    [self addGestureRecognizer:longPress];
+    [(UIView *)self addGestureRecognizer:longPress];
 }
 %new - (void)handleLongPress:(UILongPressGestureRecognizer *)sender {
     if (sender.state != UIGestureRecognizerStateBegan) return;
 
-    NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:[self mediaCellFeedItem]];
+    // mediaCellFeedItem is defined on IGFeedItemMediaCell (superclass)
+    NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:[(IGFeedItemMediaCell *)self mediaCellFeedItem]];
     if (!videoUrl) {
         [SCIUtils showErrorHUDWithDescription:@"Could not extract video url from post"];
 
@@ -228,8 +230,11 @@ static void initDownloaders () {
 }
 %new - (void)handleLongPress:(UILongPressGestureRecognizer *)sender {
     if (sender.state != UIGestureRecognizerStateBegan) return;
-    
-    NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:self.video];
+
+    // In IG421 the cell stores the media in _mediaPassthrough (IGMedia *),
+    // the old `self.video` property no longer exists on this cell.
+    IGMedia *media = MSHookIvar<IGMedia *>(self, "_mediaPassthrough");
+    NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:media];
     if (!videoUrl) {
         [SCIUtils showErrorHUDWithDescription:@"Could not extract video url from reel"];
 
@@ -286,45 +291,7 @@ static void initDownloaders () {
 %end
 
 // Download story (videos)
-%hook IGStoryModernVideoView
-- (void)didMoveToSuperview {
-    %orig;
-
-    if ([SCIUtils getBoolPref:@"dw_story"]) {
-        [self addLongPressGestureRecognizer];
-    }
-
-    return;
-}
-%new - (void)addLongPressGestureRecognizer {
-    //NSLog(@"[SCInsta] Adding story video download long press gesture recognizer");
-
-    UILongPressGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(handleLongPress:)];
-    longPress.minimumPressDuration = [SCIUtils getDoublePref:@"dw_finger_duration"];
-    longPress.numberOfTouchesRequired = [SCIUtils getDoublePref:@"dw_finger_count"];
-
-    [self addGestureRecognizer:longPress];
-}
-%new - (void)handleLongPress:(UILongPressGestureRecognizer *)sender {
-    if (sender.state != UIGestureRecognizerStateBegan) return;
-
-    NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:self.item];
-    
-    if (!videoUrl) {
-        [SCIUtils showErrorHUDWithDescription:@"Could not extract video url from story"];
-
-        return;
-    }
-
-    // Download video & show in share menu
-    initDownloaders();
-    [videoDownloadDelegate downloadFileWithURL:videoUrl
-                                 fileExtension:[[videoUrl lastPathComponent] pathExtension]
-                                      hudLabel:nil];
-}
-%end
-
-// Download story (videos, legacy)
+// IG421: IGStoryModernVideoView is gone; IGStoryVideoView is the current class (hook below)
 %hook IGStoryVideoView
 - (void)didMoveToSuperview {
     %orig;

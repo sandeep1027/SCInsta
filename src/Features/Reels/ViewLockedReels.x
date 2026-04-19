@@ -5,74 +5,79 @@
 // Instagram shows a locked overlay on some reels requiring user confirmation.
 // Regram: REELS_VIEW_LOCKED_REELS_BUTTON_LABEL
 //
-// NOTE: The exact class names for locked reels may vary. Common candidates:
-//   IGLockedReelViewController, IGAgeGateViewController, IGSensitiveContentViewController
-//   Use FLEX to identify the active class if the hook doesn't fire.
+// In IG421+ the old view controller classes (IGLockedReelViewController,
+// IGAgeGateViewController, IGSensitiveContentInterstitialViewController,
+// IGReelItemViewModel) were removed. The overlay is now an
+// IGSundialViewerHiddenMediaOverlay embedded inside the viewer cells.
+// Hooking configureHiddenMediaOverlay: on each viewer cell type lets us
+// immediately hide the overlay after it is installed.
 
-// ─── Bypass locked / age-gated reels ─────────────────────────────────────────
+// Forward-declare the overlay class so we can call its methods directly.
+// IG424: moved to module IGSundialHiddenOverlaySwift
+@interface _TtC27IGSundialHiddenOverlaySwift33IGSundialViewerHiddenMediaOverlay : NSObject
+- (void)setBlurOverlayVisible:(BOOL)visible animated:(BOOL)animated;
+@end
+// Keep ObjC alias for forward-decl compatibility
+#define IGSundialViewerHiddenMediaOverlay _TtC27IGSundialHiddenOverlaySwift33IGSundialViewerHiddenMediaOverlay
 
-%hook IGLockedReelViewController
+// ─── Helper: hide the overlay on whatever cell type we are hooking ───────────
 
-- (void)viewDidLoad {
-    if ([SCIUtils getBoolPref:@"view_locked_reels"]) {
-        // Dismiss immediately — the parent reel player will resume
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self dismissViewControllerAnimated:NO completion:nil];
-        });
-        return;
-    }
+static void sciBypassHiddenMediaOverlay(UIView *cell) {
+    if (![SCIUtils getBoolPref:@"view_locked_reels"]) return;
+
+    // The overlay ivar is named _hiddenMediaOverlay in all three cell types.
+    @try {
+        id overlay = [cell valueForKey:@"_hiddenMediaOverlay"];
+        if (overlay && [overlay respondsToSelector:@selector(setBlurOverlayVisible:animated:)]) {
+            [overlay setBlurOverlayVisible:NO animated:NO];
+        }
+    } @catch (...) {}
+}
+
+// ─── Video reels ──────────────────────────────────────────────────────────────
+
+%hook IGSundialViewerVideoCell
+
+- (void)configureHiddenMediaOverlay:(id)config {
     %orig;
+    sciBypassHiddenMediaOverlay(self);
 }
 
 %end
 
-// ─── Bypass age gate ──────────────────────────────────────────────────────────
+// ─── Photo reels ──────────────────────────────────────────────────────────────
 
-%hook IGAgeGateViewController
+%hook IGSundialViewerPhotoCell
 
-- (void)viewDidLoad {
-    if ([SCIUtils getBoolPref:@"view_locked_reels"]) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self dismissViewControllerAnimated:NO completion:nil];
-        });
-        return;
-    }
+- (void)configureHiddenMediaOverlay:(id)config {
     %orig;
+    sciBypassHiddenMediaOverlay(self);
 }
 
 %end
 
-// ─── Suppress "sensitive content" / restricted overlay ───────────────────────
-// This class typically shows an interstitial before displaying restricted content.
+// ─── Carousel reels ───────────────────────────────────────────────────────────
 
-%hook IGSensitiveContentInterstitialViewController
+%hook IGSundialViewerCarouselCell
 
-- (void)viewDidLoad {
-    if ([SCIUtils getBoolPref:@"view_locked_reels"]) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self dismissViewControllerAnimated:NO completion:nil];
-        });
-        return;
-    }
+- (void)configureHiddenMediaOverlay:(id)config {
     %orig;
+    sciBypassHiddenMediaOverlay(self);
 }
 
 %end
 
-// ─── Suppress the "view anyway" confirmation step in the reels data source ───
+// ─── The overlay view itself ──────────────────────────────────────────────────
+// Hook configureWithHiddenOverlayConfig: to also force-hide after any config update.
 
-%hook IGReelItemViewModel
+// IG424: IGSundialHiddenOverlaySwift.IGSundialViewerHiddenMediaOverlay
+%hook _TtC27IGSundialHiddenOverlaySwift33IGSundialViewerHiddenMediaOverlay
 
-// Some Instagram versions gate reel items behind a `isLocked` property.
-// Pretend it's always unlocked.
-- (BOOL)isLocked {
-    if ([SCIUtils getBoolPref:@"view_locked_reels"]) return NO;
-    return %orig;
-}
-
-- (BOOL)isAgeGated {
-    if ([SCIUtils getBoolPref:@"view_locked_reels"]) return NO;
-    return %orig;
+- (void)configureWithHiddenOverlayConfig:(id)config {
+    %orig;
+    if ([SCIUtils getBoolPref:@"view_locked_reels"]) {
+        [self setBlurOverlayVisible:NO animated:NO];
+    }
 }
 
 %end

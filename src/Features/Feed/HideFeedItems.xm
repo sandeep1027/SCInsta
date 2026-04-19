@@ -153,15 +153,6 @@ static NSArray *removeItemsInList(NSArray *list, BOOL isFeed) {
     return %orig;
 }
 %end
-%hook IGVideoFeedViewController
-- (NSArray *)objectsForListAdapter:(id)arg1 {
-    if ([SCIUtils getBoolPref:@"hide_ads"]) {
-        return removeItemsInList(%orig, NO);
-    }
-
-    return %orig;
-}
-%end
 %hook IGChainingFeedViewController
 - (NSArray *)objectsForListAdapter:(id)arg1 {
     if ([SCIUtils getBoolPref:@"hide_ads"]) {
@@ -171,30 +162,8 @@ static NSArray *removeItemsInList(NSArray *list, BOOL isFeed) {
     return %orig;
 }
 %end
-%hook IGStoryAdPool
-- (id)initWithUserSession:(id)arg1 {
-    if ([SCIUtils getBoolPref:@"hide_ads"]) {
-        NSLog(@"[SCInsta] Removing ads");
-
-        return nil;
-    }
-
-    return %orig;
-}
-%end
 %hook IGStoryAdsManager
 - (id)initWithUserSession:(id)arg1 storyViewerLoggingContext:(id)arg2 storyFullscreenSectionLoggingContext:(id)arg3 viewController:(id)arg4 {
-    if ([SCIUtils getBoolPref:@"hide_ads"]) {
-        NSLog(@"[SCInsta] Removing ads");
-
-        return nil;
-    }
-
-    return %orig;
-}
-%end
-%hook IGStoryAdsFetcher
-- (id)initWithUserSession:(id)arg1 delegate:(id)arg2 {
     if ([SCIUtils getBoolPref:@"hide_ads"]) {
         NSLog(@"[SCInsta] Removing ads");
 
@@ -225,8 +194,9 @@ static NSArray *removeItemsInList(NSArray *list, BOOL isFeed) {
     return %orig;
 }
 %end
-%hook IGStoryAdsOptInTextView
-- (id)initWithBrandedContentStyledString:(id)arg1 sponsoredPostLabel:(id)arg2 {
+// Demangled: IGStoryAdsUI.IGStoryAdsOptInTextView
+%hook _TtC12IGStoryAdsUI23IGStoryAdsOptInTextView
+- (id)initWithBrandedContentStyledString:(id)arg1 sponsoredPostLabel:(id)arg2 adTransparencyDisclaimerStyledString:(id)arg3 {
     if ([SCIUtils getBoolPref:@"hide_ads"]) {
         NSLog(@"[SCInsta] Removing ads");
 
@@ -257,15 +227,6 @@ static NSArray *removeItemsInList(NSArray *list, BOOL isFeed) {
 }
 %end
 // "Sponsored" posts on discover/search page
-%hook IGExploreListKitDataSource
-- (NSArray *)objectsForListAdapter:(id)arg1 {
-    if ([SCIUtils getBoolPref:@"hide_ads"]) {
-        return removeItemsInList(%orig, NO);
-    }
-
-    return %orig;
-}
-%end
 // Demangled name: IGExploreViewControllerSwift.IGExploreListKitDataSource
 %hook _TtC28IGExploreViewControllerSwift26IGExploreListKitDataSource
 - (NSArray *)objectsForListAdapter:(id)arg1 {

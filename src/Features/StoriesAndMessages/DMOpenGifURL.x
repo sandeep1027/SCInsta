@@ -78,25 +78,9 @@ static void sciAddGifLongPress(UIView *view) {
     [view addGestureRecognizer:gr];
 }
 
-// ─── GIF/animated media bubble ───────────────────────────────────────────────
-
-%hook IGDirectAnimatedMediaBubbleView
-
-- (void)didMoveToSuperview {
-    %orig;
-    if ([SCIUtils getBoolPref:@"dm_open_gif_url"]) sciAddGifLongPress(self);
-}
-
-%new - (void)sciHandleGifLongPress:(UILongPressGestureRecognizer *)sender {
-    if (sender.state != UIGestureRecognizerStateBegan) return;
-    sciShowGifURLOptions(self);
-}
-
-%end
-
-// ─── Alternate class name ─────────────────────────────────────────────────────
-
-%hook IGDirectGiphyMessageBubbleView
+// ─── IG421 Swift animated-media bubble ─────────────────────────────
+// Covers both GIF/Giphy and animated media messages.
+%hook _TtC30IGDirectAnimatedMediaMessageUI38IGDirectAnimatedMediaMessageBubbleView
 
 - (void)didMoveToSuperview {
     %orig;
@@ -109,3 +93,6 @@ static void sciAddGifLongPress(UIView *view) {
 }
 
 %end
+
+// (IGDirectGiphyMessageBubbleView is gone in IG421; covered by hook above)
+

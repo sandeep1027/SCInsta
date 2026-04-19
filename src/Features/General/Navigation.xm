@@ -76,31 +76,17 @@ NSArray *filterSurfacesArray(NSArray *surfaces) {
 }
 %end
 
-// Demangled name: IGNavConfiguration.IGNavConfiguration
-%hook _TtC18IGNavConfiguration18IGNavConfiguration
-- (NSInteger)tabOrdering {
+// Note: tabOrdering (nav_icon_ordering) was previously hooked via _TtC18IGNavConfiguration18IGNavConfiguration
+// but that class is now pure Swift with no ObjC-accessible selectors for tabOrdering.
+// Tab ordering cannot be changed via ObjC hooking in IG 421.
 
-    if ([[SCIUtils getStringPref:@"nav_icon_ordering"] isEqualToString:@"classic"]) return 0;
-    else if ([[SCIUtils getStringPref:@"nav_icon_ordering"] isEqualToString:@"standard"]) return 1;
-    else if ([[SCIUtils getStringPref:@"nav_icon_ordering"] isEqualToString:@"alternate"]) return 2;
-
+// Disable/enable tab swiping by blocking the swipe coordinator's pan gesture
+%hook IGTabBarControllerSwipeCoordinator
+- (BOOL)gestureRecognizerShouldBegin:(id)gestureRecognizer {
+    NSString *swipePref = [SCIUtils getStringPref:@"swipe_nav_tabs"];
+    if ([swipePref isEqualToString:@"disabled"]) return NO;
+    if ([swipePref isEqualToString:@"enabled"]) return YES;
     return %orig;
-
-}
-- (void)setTabOrdering:(NSInteger)arg1 {
-    return;
-}
-
-- (BOOL)isTabSwipingEnabled {
-
-    if ([[SCIUtils getStringPref:@"swipe_nav_tabs"] isEqualToString:@"enabled"]) return YES;
-    else if ([[SCIUtils getStringPref:@"swipe_nav_tabs"] isEqualToString:@"disabled"]) return NO;
-
-    return %orig;
-
-}
-- (void)setIsTabSwipingEnabled:(BOOL)arg1 {
-    return;
 }
 %end
 

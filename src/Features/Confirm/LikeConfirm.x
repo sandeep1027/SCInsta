@@ -97,7 +97,9 @@
 %end
 
 // Liking stories
-%hook IGStoryFullscreenDefaultFooterView
+// IG424: moved to module IGStoryDefaultFooter
+// Demangled: IGStoryDefaultFooter.IGStoryFullscreenDefaultFooterView
+%hook _TtC20IGStoryDefaultFooter34IGStoryFullscreenDefaultFooterView
 - (void)_handleLikeTapped {
     CONFIRMPOSTLIKE(%orig);
 }
@@ -116,7 +118,7 @@
 
     if (![SCIUtils getBoolPref:@"like_confirm"]) return;
 
-    UIButton *likeButton = [self valueForKey:@"likeButton"];
+    UIButton *likeButton = [(id)self valueForKey:@"likeButton"];
     if (!likeButton) return;
 
     // 129115 = L(12) I(9) K(11) E(5)
@@ -127,7 +129,7 @@
     overlay.tag = kOverlayTag;
     overlay.frame = likeButton.bounds;
     overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [overlay addTarget:self action:@selector(overlayTapped:) forControlEvents:UIControlEventTouchUpInside];
+    [overlay addTarget:(id)self action:@selector(overlayTapped:) forControlEvents:UIControlEventTouchUpInside];
     [likeButton addSubview:overlay];
 }
 

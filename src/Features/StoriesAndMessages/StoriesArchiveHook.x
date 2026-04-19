@@ -54,76 +54,42 @@ static void sciCapturViewers(NSArray *viewerItems, NSString *mediaId) {
 
 // Forward-declare sciCaptureCurrentViewers so the compiler knows about
 // the %new method added below inside the %hook block.
-@interface IGStoryViewersViewController (SCICapture)
+@interface IGStoryViewersListViewController (SCICapture)
 - (void)sciCaptureCurrentViewers;
 @end
 
-// ─── Hook: IGStoryViewersViewController ──────────────────────────────────────
+// ─── Hook: IGStoryViewersListViewController ───────────────────────────────────
+// Old class names: IGStoryViewersViewController, IGArchiveStoryViewersViewController,
+// IGReelViewersViewController (all gone in IG421).
 
-%hook IGStoryViewersViewController
+%hook IGStoryViewersListViewController
 
 - (void)viewDidLoad {
     %orig;
-    // Try to capture viewers immediately from the data source
     [(id)self sciCaptureCurrentViewers];
 }
 
-// Also hook when the list finishes loading data
-- (void)reloadData {
+// Fires after each page of viewers loads from server
+- (void)storyViewersListControllerDidFinishFetchFromSource:(long long)source fetchedViewersCount:(long long)count success:(BOOL)success error:(id)error {
     %orig;
-    [(id)self sciCaptureCurrentViewers];
+    if (success) [(id)self sciCaptureCurrentViewers];
 }
 
 %new - (void)sciCaptureCurrentViewers {
     NSString *mediaId = nil;
     NSArray  *items   = nil;
     @try {
-        id vm       = [self valueForKey:@"viewModel"];
-        if (!vm) vm = [self valueForKey:@"_viewModel"];
-        mediaId     = [vm valueForKey:@"mediaId"];
-        if (!mediaId) mediaId = [vm valueForKey:@"storyMediaId"];
-        items       = [vm valueForKey:@"viewers"];
-        if (!items) items = [vm valueForKey:@"viewerItems"];
-        if (!items) items = [vm valueForKey:@"recentViewers"];
+        // _item conforms to IGStoryItemType, has .pk / .mediaId
+        id item = [self valueForKey:@"_item"];
+        mediaId = [item valueForKey:@"pk"];
+        if (!mediaId) mediaId = [item valueForKey:@"mediaId"];
+
+        // _listController -> _instagramStoryViewersDatasource -> _viewers
+        id listController = [self valueForKey:@"_listController"];
+        id dataSource = [listController valueForKey:@"_instagramStoryViewersDatasource"];
+        items = [dataSource valueForKey:@"_viewers"];
     } @catch (...) {}
 
-    sciCapturViewers(items, mediaId);
-}
-
-%end
-
-// ─── Alternate class: IGArchiveStoryViewersViewController ─────────────────────
-
-%hook IGArchiveStoryViewersViewController
-
-- (void)viewWillAppear:(BOOL)animated {
-    %orig;
-    NSString *mediaId = nil;
-    NSArray  *items   = nil;
-    @try {
-        id vm   = [self valueForKey:@"viewModel"];
-        mediaId = [vm valueForKey:@"mediaId"];
-        items   = [vm valueForKey:@"viewers"];
-    } @catch (...) {}
-    sciCapturViewers(items, mediaId);
-}
-
-%end
-
-// ─── Hook: IGReelViewersViewController ───────────────────────────────────────
-
-%hook IGReelViewersViewController
-
-- (void)viewWillAppear:(BOOL)animated {
-    %orig;
-    NSString *mediaId = nil;
-    NSArray  *items   = nil;
-    @try {
-        id vm   = [self valueForKey:@"viewModel"];
-        mediaId = [vm valueForKey:@"mediaId"];
-        items   = [vm valueForKey:@"viewers"];
-        if (!items) items = [vm valueForKey:@"viewerItems"];
-    } @catch (...) {}
     sciCapturViewers(items, mediaId);
 }
 

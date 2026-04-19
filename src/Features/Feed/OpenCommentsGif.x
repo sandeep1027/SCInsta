@@ -1,8 +1,11 @@
 #import "../../Utils.h"
 #import "../../InstagramHeaders.h"
+#import <objc/runtime.h>
 
 // Long-press on a GIF/GIPHY sticker in feed comments to open its URL.
 // Regram: FEED_OPEN_COMMENTS_GIF_ACTION_LABEL
+
+static const char kSCIGifCommentGestureAdded = 0;
 
 static void sciOpenGifURLFromView(UIView *view) {
     NSURL *gifURL = nil;
@@ -52,35 +55,20 @@ static void sciOpenGifURLFromView(UIView *view) {
 }
 
 static void sciAddGifCommentLongPress(UIView *v) {
-    if ([SCIUtils existingLongPressGestureRecognizerForView:v]) return;
+    if (objc_getAssociatedObject(v, &kSCIGifCommentGestureAdded)) return;
     UILongPressGestureRecognizer *gr = [[UILongPressGestureRecognizer alloc]
         initWithTarget:v action:@selector(sciCommentsGifLongPress:)];
     gr.minimumPressDuration = 0.5;
     [v addGestureRecognizer:gr];
+    objc_setAssociatedObject(v, &kSCIGifCommentGestureAdded, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
-// ─── Comment GIF sticker view ─────────────────────────────────────────────────
+// ─── Comment GIF / sticker view ──────────────────────────────────────────────
+// Old: IGCommentGifStickerView, IGCommentAnimatedStickerView (gone in IG421)
 
-%hook IGCommentGifStickerView
+%hook IGCommentStickerView
 
-- (void)didMoveToSuperview {
-    %orig;
-    if ([SCIUtils getBoolPref:@"open_comments_gif_url"])
-        sciAddGifCommentLongPress(self);
-}
-
-%new - (void)sciCommentsGifLongPress:(UILongPressGestureRecognizer *)sender {
-    if (sender.state != UIGestureRecognizerStateBegan) return;
-    sciOpenGifURLFromView(self);
-}
-
-%end
-
-// ─── Alternate class ──────────────────────────────────────────────────────────
-
-%hook IGCommentAnimatedStickerView
-
-- (void)didMoveToSuperview {
+- (void)layoutSubviews {
     %orig;
     if ([SCIUtils getBoolPref:@"open_comments_gif_url"])
         sciAddGifCommentLongPress(self);

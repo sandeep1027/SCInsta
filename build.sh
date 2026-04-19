@@ -5,12 +5,6 @@ set -e
 CMAKE_OSX_ARCHITECTURES="arm64e;arm64"
 CMAKE_OSX_SYSROOT="iphoneos"
 
-# Prerequisites
-if [ -z "$(ls -A modules/FLEXing)" ]; then
-    echo -e '\033[1m\033[0;31mFLEXing submodule not found.\nPlease run the following command to checkout submodules:\n\n\033[0m    git submodule update --init --recursive'
-    exit 1
-fi
-
 # Building modes
 if [ "$1" == "sideload" ];
 then
@@ -18,29 +12,10 @@ then
     # Check if building with dev mode
     if [ "$2" == "--dev" ];
     then
-        # Cache pre-built FLEX libs
-        mkdir -p "packages/cache"
-        cp -f ".theos/obj/debug/FLEXing.dylib" "packages/cache/FLEXing.dylib" 2>/dev/null || true
-        cp -f ".theos/obj/debug/libFLEX.dylib" "packages/cache/libFLEX.dylib" 2>/dev/null || true
-
-        if [[ ! -f "packages/cache/FLEXing.dylib" || ! -f "packages/cache/libFLEX.dylib" ]]; then
-            echo -e '\033[1m\033[0;33mCould not find cached pre-built FLEX libs, building prerequisite binaries\033[0m'
-            echo
-
-            ./build.sh sideload --buildonly
-            ./build-dev.sh true
-            exit
-        fi
-
         MAKEARGS='DEV=1'
-        FLEXPATH='packages/cache/FLEXing.dylib packages/cache/libFLEX.dylib'
         COMPRESSION=0
     else
-        # Clear cached FLEX libs
-        rm -rf "packages/cache"
-
         MAKEARGS='SIDELOAD=1'
-        FLEXPATH='.theos/obj/debug/FLEXing.dylib .theos/obj/debug/libFLEX.dylib'
         COMPRESSION=9
     fi
 
@@ -83,7 +58,7 @@ then
     fi
 
     rm -f packages/SCInsta-sideloaded.ipa
-    cyan -i "packages/${ipaFile}" -o packages/SCInsta-sideloaded.ipa -f $SCINSTAPATH $FLEXPATH -c $COMPRESSION -m 15.0 -du
+    cyan -i "packages/${ipaFile}" -o packages/SCInsta-sideloaded.ipa -f $SCINSTAPATH -c $COMPRESSION -m 15.0 -du
 
     # Download ipapatch for the current platform (mirrors the build workflow)
     IPAPATCH_VERSION="v2.1.3"

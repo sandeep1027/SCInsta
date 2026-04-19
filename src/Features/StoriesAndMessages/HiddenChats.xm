@@ -33,6 +33,36 @@ static void _sci_openVault() {
     }];
 }
 
+// Weak storage for inbox data sources/VCs so we can trigger reloads after hide/unhide.
+static NSHashTable *_sci_inboxDataSources = nil;
+static NSHashTable *_sci_pendingInboxVCs  = nil;
+
+static void sciTriggerInboxReload() {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        for (id ds in _sci_inboxDataSources) {
+            if ([ds respondsToSelector:@selector(reloadList)])
+                [ds performSelector:@selector(reloadList)];
+        }
+        for (id vc in _sci_pendingInboxVCs) {
+            id adapter = [vc valueForKey:@"_listAdapter"];
+            // IGListAdapter responds to reloadDataWithCompletion: (single-arg block)
+            if ([adapter respondsToSelector:@selector(reloadDataWithCompletion:)])
+                [adapter performSelector:@selector(reloadDataWithCompletion:) withObject:nil];
+        }
+    });
+}
+
+// The IGListAdapter powering the main DM inbox, captured from objectsForListAdapter:.
+// Used by the coordinator hook to resolve indexPath → thread model with no timing dep.
+static __weak id _sciInboxListAdapter = nil;
+
+// Capture-mode flag + storage: set during %orig call in coordinator hook so that
+// the UIContextMenuConfiguration constructor hook can steal the actionProvider
+// cleanly without any KVC on private ivars.
+static BOOL _sciIsCapturingProvider = NO;
+typedef UIMenu *(^SCIActionProvider)(NSArray<UIMenuElement *> *);
+static SCIActionProvider _sciCapturedActionProvider = nil;
+
 // ─────────────────────────────────────────────────────────────────
 // MARK: - Filter inbox
 // ─────────────────────────────────────────────────────────────────
@@ -40,6 +70,10 @@ static void _sci_openVault() {
 %hook IGDirectInboxListAdapterDataSource
 
 - (NSArray *)objectsForListAdapter:(id)arg1 {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ _sci_inboxDataSources = [NSHashTable weakObjectsHashTable]; });
+    [_sci_inboxDataSources addObject:self];
+    _sciInboxListAdapter = arg1; // capture the live adapter for the coordinator hook
     NSArray *orig = %orig;
     if (!hiddenChatsEnabled()) return orig;
     if ([HiddenChatsManager shared].vaultUnlocked) return orig;
@@ -66,70 +100,187 @@ static void _sci_openVault() {
 %end
 
 // ─────────────────────────────────────────────────────────────────
-// MARK: - Cell name capture + long-press hide action
-//  Hook the section controller to learn thread names and handle long press.
+// MARK: - Filter message requests (non-follower / pending inbox)
+// Non-follower chats appear in a separate pending inbox VC, not the
+// main IGDirectInboxListAdapterDataSource, so they need their own filter.
 // ─────────────────────────────────────────────────────────────────
 
-%hook IGDirectInboxThreadSectionController
+%hook IGDirectPendingInboxViewController
 
-// Capture thread ID → name every time a cell is bound, so the vault list always has names.
+- (NSArray *)objectsForListAdapter:(id)arg1 {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ _sci_pendingInboxVCs = [NSHashTable weakObjectsHashTable]; });
+    [_sci_pendingInboxVCs addObject:self];
+    NSArray *orig = %orig;
+    if (!hiddenChatsEnabled()) return orig;
+    if ([HiddenChatsManager shared].vaultUnlocked) return orig;
+    return [orig filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id item, NSDictionary *_) {
+        NSString *tid = threadIDFromObject(item);
+        return ![[HiddenChatsManager shared] isThreadHidden:tid];
+    }]];
+}
+
+%end
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Cell name capture
+// ─────────────────────────────────────────────────────────────────
+
+// IG424/425: IGDirectInboxThreadCellUI.IGDirectInboxThreadSectionController
+%hook _TtC25IGDirectInboxThreadCellUI36IGDirectInboxThreadSectionController
+
+// Register thread ID → name+usernames every time IGListKit binds a cell.
 - (void)didUpdateToObject:(id)object {
     %orig;
     NSString *tid  = [object respondsToSelector:@selector(threadId)]   ? [object threadId]   : nil;
     NSString *name = [object respondsToSelector:@selector(threadName)] ? [object threadName] : nil;
     if (tid.length && name.length)
         [[HiddenChatsManager shared] registerThreadID:tid name:name];
-}
 
-- (void)directInboxThreadCellDidReceiveLongPress:(id)cell {
-    if (!hiddenChatsEnabled()) { %orig; return; }
-
-    id vm = [(id)self respondsToSelector:@selector(viewModel)] ? [(id)self viewModel] : nil;
-    NSString *tid  = [vm respondsToSelector:@selector(threadId)]   ? [vm threadId]   : nil;
-    NSString *name = [vm respondsToSelector:@selector(threadName)] ? [vm threadName] : nil;
-
-    if (!tid.length) { %orig; return; }
-
-    if (name.length) [[HiddenChatsManager shared] registerThreadID:tid name:name];
-
-    BOOL isHidden = [[HiddenChatsManager shared] isThreadHidden:tid];
-    NSString *capturedTid  = tid;
-    NSString *capturedName = name.length ? name : tid;
-
-    NSString *actionTitle = isHidden ? @"Unhide Chat" : @"Hide Chat";
-    NSString *message = isHidden
-        ? [NSString stringWithFormat:@"\"%@\" will reappear in your DM inbox.", capturedName]
-        : [NSString stringWithFormat:@"\"%@\" will be hidden from your DM inbox.", capturedName];
-
-    UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:actionTitle
-                         message:message
-                  preferredStyle:UIAlertControllerStyleAlert];
-
-    UIAlertActionStyle style = isHidden ? UIAlertActionStyleDefault : UIAlertActionStyleDestructive;
-
-    [alert addAction:[UIAlertAction actionWithTitle:actionTitle style:style handler:^(UIAlertAction *a) {
-        if (isHidden) {
-            [[HiddenChatsManager shared] unhideThreadID:capturedTid];
-        } else {
-            [[HiddenChatsManager shared] authenticateAndUnlockWithCompletion:^(BOOL ok) {
-                if (!ok) return;
-                [[HiddenChatsManager shared] hideThreadID:capturedTid];
-                // Lock vault again so the chat disappears immediately
-                [[HiddenChatsManager shared] lockVault];
-            }];
-        }
-    }]];
-
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) {
-        // Fall through to Instagram's default long press menu
-        %orig;
-    }]];
-
-    [topMostController() presentViewController:alert animated:YES completion:nil];
+    if (tid.length) {
+        @try {
+            IGDirectThreadMetadata *metadata = [object valueForKey:@"_threadMetadata"];
+            NSMutableArray<NSString *> *usernames = [NSMutableArray new];
+            for (IGUser *user in metadata.users) {
+                if (user.username.length) [usernames addObject:user.username];
+            }
+            if (usernames.count)
+                [[HiddenChatsManager shared] registerUsernames:usernames forThreadID:tid];
+        } @catch (...) {}
+    }
 }
 
 %end
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Inject "Hide Chat" into DM long-press popup
+// ─────────────────────────────────────────────────────────────────
+// IGListAdapter IS the UICollectionView's delegate. UIKit calls its
+// context menu delegate methods directly. We hook IGListAdapter and
+// scope with `self == _sciInboxListAdapter` (captured from
+// objectsForListAdapter:) so only the DM inbox is affected.
+//
+// UIContextMenuConfiguration capture mode: we set _sciIsCapturingProvider
+// BEFORE calling %orig. The call chain (%orig → IG coordinator →
+// +[UIContextMenuConfiguration configurationWithIdentifier:...]) triggers
+// our UIContextMenuConfiguration hook which steals the actionProvider.
+// We then rebuild the config with a wrapped provider that appends "Hide Chat".
+
+// ── Helper: builds the augmented UIContextMenuConfiguration ──────
+static UIContextMenuConfiguration *sci_augmentConfig(
+        UIContextMenuConfiguration *origConfig,
+        NSIndexPath *indexPath,
+        id adapter) {
+
+    if (!origConfig) return origConfig;
+
+    NSString *threadID = nil;
+    @try {
+        id model = [adapter objectAtSection:indexPath.section];
+        threadID = [model respondsToSelector:@selector(threadId)] ? [model threadId] : nil;
+        if (!threadID.length) {
+            id t = [model respondsToSelector:@selector(thread)] ? [model thread] : nil;
+            threadID = [t respondsToSelector:@selector(threadId)] ? [t threadId] : nil;
+        }
+    } @catch (...) {}
+
+    if (!threadID.length) return origConfig;
+
+    NSString *capturedTid = threadID;
+    BOOL isHidden = [[HiddenChatsManager shared] isThreadHidden:capturedTid];
+    SCIActionProvider capturedProvider = _sciCapturedActionProvider;
+    _sciCapturedActionProvider = nil;
+
+    UIContextMenuActionProvider wrappedProvider = ^UIMenu *(NSArray<UIMenuElement *> *suggested) {
+        UIMenu *origMenu = capturedProvider ? capturedProvider(suggested) : nil;
+
+        UIAction *hideAction = [UIAction
+            actionWithTitle:isHidden ? @"Unhide Chat" : @"Hide Chat"
+                      image:[UIImage systemImageNamed:isHidden ? @"eye" : @"eye.slash"]
+                 identifier:nil
+                    handler:^(__kindof UIAction *a) {
+            if (isHidden) {
+                [[HiddenChatsManager shared] unhideThreadID:capturedTid];
+                sciTriggerInboxReload();
+            } else {
+                [[HiddenChatsManager shared] authenticateAndUnlockWithCompletion:^(BOOL ok) {
+                    if (!ok) return;
+                    [[HiddenChatsManager shared] hideThreadID:capturedTid];
+                    [[HiddenChatsManager shared] lockVault];
+                    sciTriggerInboxReload();
+                }];
+            }
+        }];
+
+        NSArray *origChildren = origMenu ? origMenu.children : @[];
+        NSArray *newChildren = [origChildren arrayByAddingObject:hideAction];
+        if (origMenu) {
+            return [UIMenu menuWithTitle:origMenu.title
+                                   image:origMenu.image
+                              identifier:origMenu.identifier
+                                 options:origMenu.options
+                                children:newChildren];
+        }
+        return [UIMenu menuWithTitle:@"" children:newChildren];
+    };
+
+    return [UIContextMenuConfiguration configurationWithIdentifier:origConfig.identifier
+                                                   previewProvider:nil
+                                                    actionProvider:wrappedProvider];
+}
+
+// ── Part 1: steal actionProvider when IG creates the config ──────
+%hook UIContextMenuConfiguration
+
++ (instancetype)configurationWithIdentifier:(id)identifier
+                            previewProvider:(UIContextMenuContentPreviewProvider)previewProvider
+                             actionProvider:(UIContextMenuActionProvider)actionProvider {
+    if (_sciIsCapturingProvider)
+        _sciCapturedActionProvider = actionProvider;
+    return %orig;
+}
+
+%end
+
+// ── Part 2: hook UICollectionView.contextMenuInteraction:configurationForMenuAtLocation:
+// WHY UICollectionView and NOT IGListAdapter:
+//   IGListAdapter only implements contextMenuConfigurationForItemAtIndexPath:point: on
+//   certain SUBCLASSES (e.g. the DM inbox adapter). The comment thread adapter does NOT
+//   implement it. Hooking the base IGListAdapter class via Logos adds the method with
+//   %orig = NULL for adapters that never had it → calling %orig crashes with KERN_PROTECTION_FAILURE at 0x0.
+//
+//   UICollectionView ALWAYS implements contextMenuInteraction:configurationForMenuAtLocation:,
+//   so %orig is guaranteed safe. When called, UICollectionView internally asks its delegate
+//   (IGListAdapter subclass) for the config via the deprecated single-indexpath method.
+//   For adapters that implement it, the config is returned. For adapters that don't, UIKit
+//   gets nil gracefully — no crash either way.
+%hook UICollectionView
+
+- (UIContextMenuConfiguration *)contextMenuInteraction:(UIContextMenuInteraction *)interaction
+                             configurationForMenuAtLocation:(CGPoint)location {
+
+    NSIndexPath *ip = [self indexPathForItemAtPoint:location];
+    // Comment "Copy Comment" is handled entirely in CopyComments.x via
+    // _handleMenuGesture: — no UICollectionView context menu injection needed.
+
+    // ── DM inbox "Hide Chat" injection ────────────────────────────────────
+    if (!hiddenChatsEnabled()) return %orig;
+
+    id delegate = [self delegate];
+    if (!delegate || (id)delegate != (id)_sciInboxListAdapter) return %orig;
+    if (!ip) return %orig;
+
+    _sciIsCapturingProvider    = YES;
+    _sciCapturedActionProvider = nil;
+    UIContextMenuConfiguration *origConfig = %orig;
+    _sciIsCapturingProvider    = NO;
+
+    return sci_augmentConfig(origConfig, ip, delegate);
+}
+
+%end
+
+
 
 // ─────────────────────────────────────────────────────────────────
 // MARK: - Notification suppression

@@ -23,54 +23,42 @@ static NSString *sciFormattedDate(NSString *original) {
 }
 
 // ─── Hook date label on feed item headers ─────────────────────────────────────
+// IG421: IGFeedItemHeaderView + setTimestampText: are gone.
+// IGFeedItemHeader (the header UIView) exposes viewModel.takenAt (NSDate) and
+// _lazyTimestampLabel (IGLazyView wrapping a UILabel). We update the label
+// after mediaWasUpdated:withChange: fires (which is when the timestamp is refreshed).
 
-%hook IGFeedItemHeaderView
+%hook IGFeedItemHeader
 
-- (void)setTimestampText:(NSString *)timestamp {
-    if (![SCIUtils getBoolPref:@"feed_date_format_enabled"]) {
-        %orig;
-        return;
-    }
-    // Try to get the epoch value from the feed item
-    NSNumber *epoch = nil;
-    @try {
-        id vm  = [self valueForKey:@"viewModel"];
-        epoch  = [vm valueForKey:@"timestamp"];
-        if (!epoch) epoch = [vm valueForKey:@"takenAt"];
-        if (!epoch) epoch = [vm valueForKey:@"deviceTimestamp"];
-    } @catch (...) {}
-
-    if (!epoch) { %orig; return; }
-
-    NSString *fmt = [[NSUserDefaults standardUserDefaults] stringForKey:@"feed_date_format_string"];
-    if (!fmt.length) { %orig; return; }
-
-    NSDateFormatter *df = [[NSDateFormatter alloc] init];
-    df.dateFormat = fmt;
-    NSString *formatted = [df stringFromDate:
-        [NSDate dateWithTimeIntervalSince1970:epoch.doubleValue]];
-    %orig(formatted ?: timestamp);
-}
-
-%end
-
-// ─── Hook generic "time ago" label used across feed + reels ──────────────────
-
-%hook IGTimeLabel
-
-- (void)setTimestamp:(NSNumber *)ts {
+- (void)mediaWasUpdated:(id)media withChange:(long long)change {
     %orig;
     if (![SCIUtils getBoolPref:@"feed_date_format_enabled"]) return;
+
     NSString *fmt = [[NSUserDefaults standardUserDefaults] stringForKey:@"feed_date_format_string"];
     if (!fmt.length) return;
 
+    NSDate *takenAt = nil;
+    @try {
+        takenAt = [[self valueForKey:@"_viewModel"] valueForKey:@"takenAt"];
+        if (![takenAt isKindOfClass:[NSDate class]]) takenAt = nil;
+    } @catch (...) {}
+    if (!takenAt) return;
+
     NSDateFormatter *df = [[NSDateFormatter alloc] init];
     df.dateFormat = fmt;
-    NSString *text = [df stringFromDate:
-        [NSDate dateWithTimeIntervalSince1970:ts.doubleValue]];
-    if (text) {
-        @try { [self setText:text]; } @catch (...) {}
-    }
+    NSString *formatted = [df stringFromDate:takenAt];
+    if (!formatted) return;
+
+    @try {
+        // _lazyTimestampLabel is an IGLazyView; _view is the actual UILabel inside it
+        id lazyLabel = MSHookIvar<id>(self, "_lazyTimestampLabel");
+        UILabel *lbl = [lazyLabel valueForKey:@"_view"];
+        if ([lbl isKindOfClass:[UILabel class]]) {
+            lbl.text = formatted;
+        }
+    } @catch (...) {}
 }
 
 %end
+
+// (IGTimeLabel is gone in IG421 — no direct replacement found; the hook above covers feed posts)

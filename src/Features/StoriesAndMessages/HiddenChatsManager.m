@@ -3,6 +3,8 @@
 @implementation HiddenChatsManager {
     NSMutableSet<NSString *> *_hiddenThreadIDs;
     NSMutableDictionary<NSString *, NSString *> *_threadNames;
+    // threadID → array of participant usernames (for search-by-username)
+    NSMutableDictionary<NSString *, NSArray<NSString *> *> *_threadUsernames;
 }
 
 + (instancetype)shared {
@@ -21,6 +23,7 @@
         _hiddenThreadIDs = saved ? [NSMutableSet setWithArray:saved] : [NSMutableSet set];
         NSDictionary *savedNames = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"sci_known_thread_names"];
         _threadNames = savedNames ? [savedNames mutableCopy] : [NSMutableDictionary dictionary];
+        _threadUsernames = [NSMutableDictionary dictionary];
         _vaultUnlocked = NO;
 
         // Lock vault whenever the app goes to background
@@ -90,6 +93,23 @@
     if ([_threadNames[tid] isEqualToString:name]) return;
     _threadNames[tid] = name;
     [[NSUserDefaults standardUserDefaults] setObject:[_threadNames copy] forKey:@"sci_known_thread_names"];
+}
+
+- (void)registerUsernames:(NSArray<NSString *> *)usernames forThreadID:(NSString *)tid {
+    if (!tid.length || !usernames.count) return;
+    _threadUsernames[tid] = usernames;
+}
+
+- (BOOL)thread:(NSString *)tid matchesSearchInput:(NSString *)input {
+    if (!tid.length || !input.length) return NO;
+    NSString *lower = input.lowercaseString;
+    // 1. Check display name
+    if ([_threadNames[tid].lowercaseString containsString:lower]) return YES;
+    // 2. Check participant usernames
+    for (NSString *uname in _threadUsernames[tid]) {
+        if ([uname.lowercaseString containsString:lower]) return YES;
+    }
+    return NO;
 }
 
 - (NSDictionary<NSString *, NSString *> *)allKnownThreads {

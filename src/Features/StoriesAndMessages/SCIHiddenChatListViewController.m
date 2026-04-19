@@ -111,11 +111,10 @@
         return;
     }
 
-    // 2. Search known threads by name (case-insensitive substring).
-    NSString *lower = input.lowercaseString;
+    // 2. Search known threads by display name OR participant username (case-insensitive substring).
     NSMutableArray<NSString *> *matches = [NSMutableArray new];
     for (NSString *tid in all) {
-        if ([all[tid].lowercaseString containsString:lower]) {
+        if ([[HiddenChatsManager shared] thread:tid matchesSearchInput:input]) {
             [matches addObject:tid];
         }
     }
@@ -125,7 +124,7 @@
         UIAlertController *notFound = [UIAlertController
             alertControllerWithTitle:@"Not Found"
                              message:[NSString stringWithFormat:
-                                @"No known chat matches \u201c%@\u201d.\n\nIf this is a thread ID, tap \u201cHide by ID\u201d. Otherwise open the DM in Instagram first so SCInsta can learn the name.", input]
+                                @"No known chat matches \u201c%@\u201d (searched by name and username).\n\nIf this is a thread ID, tap \u201cHide by ID\u201d. Otherwise open the DM in Instagram first so SCInsta can learn the chat.", input]
                       preferredStyle:UIAlertControllerStyleAlert];
 
         [notFound addAction:[UIAlertAction actionWithTitle:@"Hide by ID" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {

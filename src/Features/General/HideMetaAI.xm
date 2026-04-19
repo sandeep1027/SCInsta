@@ -81,29 +81,8 @@
 }
 %end
 
-// Suggested AI chats in direct inbox header
-%hook IGDirectInboxNavigationHeaderView
-- (id)initWithFrame:(CGRect)arg1
-              title:(id)arg2
-          titleView:(id)arg3
-  directInboxConfig:(IGDirectInboxConfig *)config
-        userSession:(id)arg5
-    loggingDelegate:(id)arg6
-{
-    if ([SCIUtils getBoolPref:@"hide_meta_ai"]) {
-        NSLog(@"[SCInsta] Hiding meta ai: suggested ai chats in direct inbox header");
-
-        @try {
-            [config setValue:0 forKey:@"shouldShowAIChatsEntrypointButton"];
-        }
-        @catch (NSException *exception) {
-            NSLog(@"[SCInsta] WARNING: %@\n\nFull object: %@", exception.reason, config);
-        }
-    }
-
-    return %orig(arg1, arg2, arg3, [config copy], arg5, arg6);
-}
-%end
+// (IGDirectInboxNavigationHeaderView is gone in IG421; AI chat entrypoint hiding via
+//  IGDirectInboxViewController.viewDidLoad config is handled by the hook above)
 
 // Meta AI "imagine" in media picker
 %hook IGDirectMediaPickerViewController
@@ -348,17 +327,7 @@
 // Reels/Sundial
 
 // Suggested AI searches in comment section
-%hook IGCommentThreadAICarousel
-- (id)initWithLauncherSet:(id)arg1 hasSearchPrefix:(BOOL)arg2 {
-    if ([SCIUtils getBoolPref:@"hide_meta_ai"]) {
-        NSLog(@"[SCInsta] Hiding meta ai: suggested ai searches comment carousel");
-
-        return nil;
-    }
-
-    return %orig;
-}
-%end
+// (IGCommentThreadAICarousel is gone in IG421; the Swift version below handles it)
 
 %hook _TtC34IGCommentThreadAICarouselPillSwift30IGCommentThreadAICarouselSwift
 - (id)initWithLauncherSet:(id)arg1 hasSearchPrefix:(BOOL)arg2 {
@@ -530,15 +499,9 @@
 %end
 
 // Home feed meta ai button
-%hook IGFloatingActionButton.IGFloatingActionButton
-- (void)didMoveToSuperview {
-    %orig;
-    if ([SCIUtils getBoolPref:@"hide_meta_ai"]) {
-        [self removeFromSuperview];
-        NSLog(@"[SCInsta] Hiding meta ai: home feed meta ai button"); 
-    }
-}
-%end
+// IG424: IGFloatingActionButton class is gone. The Meta AI bubble button in the
+// home feed is now an IGTapButton with accessibilityIdentifier containing "meta_ai".
+// That is already handled by the IGTapButton hook below. Nothing to do here.
 
 // Helper: extract username from any share/recipient view model object
 static NSString *sciUsernameFromShareObject(id obj) {
@@ -554,8 +517,10 @@ static NSString *sciUsernameFromShareObject(id obj) {
             @"recipient.username",
             @"recipient.user.username",
             @"thread.username",
-            @"viewModel.recipient.users",   // IGDirectRecipientCellViewModel → IGDirectShareRecipient
-            @"recipient.users",             // IGDirectShareRecipient.users direct
+            @"viewModel.recipient.users",             // IGDirectRecipientCellViewModel → recipient → users
+            @"recipient.users",                       // IGDirectRecipientCellViewModel.recipient.users
+            @"users",                                 // IGDirectShareRecipient.users direct
+            @"entity.directRecipient_recipient.users", // IGDirectQuickSendCellViewModel → entity → recipient → users
         ];
     }
     for (NSString *kp in _kpaths) {
@@ -567,7 +532,7 @@ static NSString *sciUsernameFromShareObject(id obj) {
             // If the keypath resolved to an array (e.g. recipient.users), grab the first user's username
             if ([val isKindOfClass:[NSArray class]]) {
                 NSArray *arr = (NSArray *)val;
-                if (arr.count == 1) {
+                if (arr.count > 0) {
                     @try {
                         id uname = [arr.firstObject valueForKey:@"username"];
                         if ([uname isKindOfClass:[NSString class]] && ((NSString *)uname).length)
@@ -601,8 +566,11 @@ static NSString *sciUsernameFromShareObject(id obj) {
             }
 
             // Share recipient blocklist
+            // Call helper with the view model obj (not just recipient) so the "recipient.users"
+            // keypath resolves correctly through IGDirectRecipientCellViewModel → IGDirectShareRecipient.users.
             if (!shouldHide && [SCIUtils getBoolPref:@"hide_share_recipients"]) {
-                NSString *username = sciUsernameFromShareObject(recipient);
+                NSString *username = sciUsernameFromShareObject(obj);
+                if (!username.length) username = sciUsernameFromShareObject(recipient);
                 if (username.length && [[SCIShareBlocklistManager shared] isUsernameBlocked:username]) {
                     NSLog(@"[SCInsta] Hiding blocked share recipient: %@", username);
                     shouldHide = YES;
@@ -687,6 +655,25 @@ static NSString *sciUsernameFromSupershareCell(id cell) {
     return %orig;
 }
 
+%end
+
+// Quick-send panel (long-press the share button — shows ~4 suggested user bubbles).
+// Demangled: IGDirectQuickSendViewController.IGDirectQuickSendListAdapterDataSource
+%hook _TtC31IGDirectQuickSendViewController38IGDirectQuickSendListAdapterDataSource
+- (id)objectsForListAdapter:(id)arg1 {
+    NSArray *orig = %orig;
+    if (![SCIUtils getBoolPref:@"hide_share_recipients"]) return orig;
+    NSMutableArray *filtered = [NSMutableArray arrayWithCapacity:orig.count];
+    for (id obj in orig) {
+        NSString *username = sciUsernameFromShareObject(obj);
+        if (username.length && [[SCIShareBlocklistManager shared] isUsernameBlocked:username]) {
+            NSLog(@"[SCInsta] Hiding blocked quick-send recipient: %@", username);
+            continue;
+        }
+        [filtered addObject:obj];
+    }
+    return [filtered copy];
+}
 %end
 
 // Long-press on a supershar recipient bubble → "Hide from share sheet" action.

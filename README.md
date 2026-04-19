@@ -1,6 +1,6 @@
 # SCInsta
 A feature-rich tweak for Instagram on iOS!\
-`Version v1.1.1` | `Tested on Instagram 418.2.0`
+`Version v1.1.1` | `Tested on Instagram 425.0.0`
 
 ---
 
@@ -14,6 +14,42 @@ A feature-rich tweak for Instagram on iOS!\
 
 ---
 
+# What's new in v1.1.1
+
+### New features
+- **Hidden chats** — hide selected DM conversations from your inbox with optional full notification suppression
+- **Stories archive** — automatically captures story viewer data and lets you browse it later
+- **Seen receipts control** — choose selected or excluded chats to send/block read receipts; also send on reaction or reply
+- **Per-user seen receipt control** — override the global seen receipt toggle for specific accounts
+- **Keep unsent messages** — captures messages others unsend and logs them; browsable from settings
+- **Download DM media** — long-press photos/videos in DM conversations to save them
+- **Download audio messages** — long-press a voice/audio DM bubble to download the file
+- **Upload audio files** — send audio from your Files or Music Library in DMs
+- **Show edit history** — tap to view previous versions of edited DM messages
+- **Open GIF URL from DMs** — long-press a GIF in DMs to open or copy its URL
+- **Copy comments** — long-press a comment to copy its text
+- **Open GIF URL from comments** — long-press a GIF/sticker in comments to open or copy its GIPHY URL
+- **Copy post link** — long-press any feed post or reel to copy its Instagram URL
+- **Copy bio** — long-press someone's bio to copy it
+- **Copy profile info** — long-press a profile header to copy username, full name, user ID, or profile URL
+- **Auto-expand captions** — automatically expands captions without tapping "more"
+- **Disable activity status** — prevents Instagram from sharing your online status
+- **Hide share recipients** — block specific users from appearing in share/DM recipient lists
+- **Hide blocked/restricted users list** — locks the blocked and restricted account lists behind Face ID/Touch ID
+- **No suggested users in search** — hides suggested accounts in the search bar typeahead
+- **Custom date format** — replace relative timestamps (e.g. "2 hours ago") with a fixed NSDateFormatter format
+- **Feed header button** — adds a configurable shortcut button to the top of your feed
+- **Pinch to zoom** — pinch to zoom in on feed photos and reel thumbnails
+- **Download all carousel images** — when long-pressing a multi-photo post, download every image at once
+- **Enable liquid glass surfaces** — enables liquid glass styling for menus and other UI elements
+- **View locked/restricted reels** — bypasses age-gate and locked reel overlays
+
+### Bug fixes
+- Fixed **copy comments** not working on Instagram 425 (gesture conflict with IG's context menu, and missing IGCoreTextView text extraction)
+- Fixed **copy description** crashing on Instagram 425 (KVC exception caused by Swift ivar not being accessible via ObjC key-value coding)
+
+---
+
 # Installation
 >[!IMPORTANT]
 > Which type of device are you planning on installing this tweak on?
@@ -24,10 +60,18 @@ A feature-rich tweak for Instagram on iOS!\
 ### General
 - Hide ads
 - Hide Meta AI
+- Hide share recipients (with per-user blocklist)
+- Hide blocked/restricted users lists (Face ID/Touch ID lock)
 - Copy description
+- Copy post link
+- Copy bio
+- Copy profile info
+- Auto-expand captions
+- Disable activity status
 - Do not save recent searches
 - Use detailed (native) color picker
 - Enable liquid glass buttons
+- Enable liquid glass surfaces
 - Enable teen app icons
 - IG Notes:
   - Hide notes tray
@@ -36,6 +80,7 @@ A feature-rich tweak for Instagram on iOS!\
   - Custom note themes
 - Focus/Distractions
   - No suggested users
+  - No suggested users in search
   - No suggested chats
   - Hide trending searches
   - Hide explore posts grid
@@ -48,12 +93,18 @@ A feature-rich tweak for Instagram on iOS!\
 - No suggested reels
 - No suggested threads posts
 - Disable video autoplay
+- Pinch to zoom on feed photos
+- Copy comments
+- Open GIF URL from comments
+- Custom date format (NSDateFormatter)
+- Feed header shortcut button
 
 ### Reels
 - Modify tap controls
 - Always show progress scrubber
 - Disable auto-unmuting reels
 - Confirm reel refresh
+- View locked/restricted reels
 - Hide reels header
 - Hide reels blend button
 - Disable scrolling reels
@@ -61,21 +112,36 @@ A feature-rich tweak for Instagram on iOS!\
 
 ### Saving
 - Download feed posts
+- Download all carousel images at once
 - Download reels
 - Download stories
+- Download DM media
 - Save profile picture
 - *Customize finger count for long-press*
 - *Customize hold time for long-press*
 
 ### Stories and messages
 - Keep deleted messages
+- Keep unsent messages (with log viewer)
 - Manually mark messages as seen
+- Seen receipts control (selected / excluded mode per chat)
+- Send seen on reaction or reply
 - Disable typing status
+- Download audio messages
+- Upload audio files
+- Show edit history for DM messages
+- Open GIF URL from DMs
+- Hidden chats (hide selected conversations from inbox)
+- Fully hide notifications for hidden chats
 - Unlimited replay of direct stories
 - Disable view-once limitations
 - Disable screenshot detection
 - Disable story seen receipt
 - Disable instants creation
+
+### Stories
+- Stories archive (browse captured story viewer data)
+- Per-user seen receipt control
 
 ### Navigation
 - Modify tab bar icon order
@@ -91,6 +157,7 @@ A feature-rich tweak for Instagram on iOS!\
 - Confirm like: Posts/Stories
 - Confirm like: Reels
 - Confirm follow
+- Confirm unfollow
 - Confirm repost
 - Confirm call
 - Confirm voice messages
@@ -99,6 +166,9 @@ A feature-rich tweak for Instagram on iOS!\
 - Confirm posting comment
 - Confirm changing direct message theme
 - Confirm sticker interaction
+- Confirm double-tap heart in DMs
+- Confirm emoji reaction in DMs
+- Confirm creating group DM
 
 ### Optimization
 - Automatically clears unneeded cache folders, reducing the size of your Instagram installation

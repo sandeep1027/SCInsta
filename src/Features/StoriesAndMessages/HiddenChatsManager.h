@@ -27,8 +27,11 @@
 
 // Thread name registry — populated as chats render
 - (void)registerThreadID:(NSString *)tid name:(NSString *)name;
+- (void)registerUsernames:(NSArray<NSString *> *)usernames forThreadID:(NSString *)tid;
 - (NSDictionary<NSString *, NSString *> *)allKnownThreads;
 - (NSString *)nameForThreadID:(NSString *)tid;
+// Returns YES if input matches the thread's display name OR any participant username
+- (BOOL)thread:(NSString *)tid matchesSearchInput:(NSString *)input;
 
 @end
 

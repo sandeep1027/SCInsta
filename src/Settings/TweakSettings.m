@@ -342,93 +342,29 @@
                                                 [SCISetting switchCellWithTitle:@"Confirm create group DM" subtitle:@"Shows an alert before creating a new group DM from the share sheet" defaultsKey:@"dm_create_group_confirm"]
                                             ]
                                         }]
-                ]
-            ]
-        },
-        @{
-            @"header": @"",
-            @"rows": @[
-                // [SCISetting navigationCellWithTitle:@"Experimental"
-                //                            subtitle:@""
-                //                                icon:[SCISymbol symbolWithName:@"testtube.2"]
-                //                         navSections:@[@{
-                //                             @"header": @"Warning",
-                //                             @"footer": @"These features are unstable and cause the Instagram app to crash unexpectedly.\n\nUse at your own risk!"
-                //                         },
-                //                         @{
-                //                             @"header": @"",
-                //                             @"rows": @[
+                ],
 
-                //                             ]
-                //                         }
-                //                         ]
-                // ],
-                [SCISetting navigationCellWithTitle:@"Debug"
+                // ── Developer ────────────────────────────────────────────
+                [SCISetting navigationCellWithTitle:@"Developer"
                                            subtitle:@""
-                                               icon:[SCISymbol symbolWithName:@"ladybug"]
+                                               icon:[SCISymbol symbolWithName:@"hammer"]
                                         navSections:@[@{
-                                            @"header": @"FLEX",
+                                            @"header": @"FLEX Explorer",
+                                            @"footer": @"FLEX lets you inspect the UI hierarchy, browse NSUserDefaults, network requests, and the ObjC runtime at runtime.",
                                             @"rows": @[
-                                                [SCISetting switchCellWithTitle:@"Enable FLEX gesture" subtitle:@"Allows you to hold 5 fingers on the screen to open the FLEX explorer" defaultsKey:@"flex_instagram"],
-                                                [SCISetting switchCellWithTitle:@"Open FLEX on app launch" subtitle:@"Automatically opens the FLEX explorer when the app launches" defaultsKey:@"flex_app_launch"],
-                                                [SCISetting switchCellWithTitle:@"Open FLEX on app focus" subtitle:@"Automatically opens the FLEX explorer when the app is focused" defaultsKey:@"flex_app_start"]
+                                                [SCISetting buttonCellWithTitle:@"Open FLEX Explorer"
+                                                                       subtitle:@"Tap to launch the FLEX UI debugger"
+                                                                           icon:[SCISymbol symbolWithName:@"wrench.and.screwdriver"]
+                                                                         action:^{
+                                                    [[SCIFLEXManager sharedManager] showExplorer];
+                                                }],
+                                                [SCISetting switchCellWithTitle:@"4-Finger Tap to Open FLEX"
+                                                                       subtitle:@"Tap anywhere with 4 fingers to open FLEX (requires app relaunch)"
+                                                                   defaultsKey:@"flex_four_finger_tap"],
                                             ]
-                                        },
-                                        @{
-                                            @"header": @"SCInsta",
-                                            @"rows": @[
-                                                [SCISetting switchCellWithTitle:@"Enable tweak settings quick-access" subtitle:@"Allows you to hold on the home tab to open the SCInsta settings" defaultsKey:@"settings_shortcut" requiresRestart:YES],
-                                                [SCISetting switchCellWithTitle:@"Show tweak settings on app launch" subtitle:@"Automatically opens the SCInsta settings when the app launches" defaultsKey:@"tweak_settings_app_launch"],
-                                                [SCISetting buttonCellWithTitle:@"Reset onboarding completion state"
-                                                                           subtitle:@""
-                                                                               icon:nil
-                                                                             action:^(void) { [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"SCInstaFirstRun"]; [SCIUtils showRestartConfirmation];}
-                                                ],
-                                            ]
-                                        },
-                                        @{
-                                            @"header": @"Instagram",
-                                            @"rows": @[
-                                                [SCISetting switchCellWithTitle:@"Disable safe mode" subtitle:@"Makes Instagram not reset settings after subsequent crashes (at your own risk)" defaultsKey:@"disable_safe_mode"]
-                                            ]
-                                        },
-                                        @{
-                                            @"header": @"_ Example",
-                                            @"rows": @[
-                                                [SCISetting staticCellWithTitle:@"Static Cell" subtitle:@"" icon:[SCISymbol symbolWithName:@"tablecells"]],
-                                                [SCISetting switchCellWithTitle:@"Switch Cell" subtitle:@"Tap the switch" defaultsKey:@"test_switch_cell"],
-                                                [SCISetting switchCellWithTitle:@"Switch Cell (Restart)" subtitle:@"Tap the switch" defaultsKey:@"test_switch_cell_restart" requiresRestart:YES],
-                                                [SCISetting stepperCellWithTitle:@"Stepper cell" subtitle:@"I have %@%@" defaultsKey:@"test_stepper_cell" min:-10 max:1000 step:5.5 label:@"$" singularLabel:@"$"],
-                                                [SCISetting linkCellWithTitle:@"Link Cell" subtitle:@"Using icon" icon:[SCISymbol symbolWithName:@"link" color:[UIColor systemTealColor] size:20.0] url:@"https://google.com"],
-                                                [SCISetting linkCellWithTitle:@"Link Cell" subtitle:@"Using image" imageUrl:@"https://i.imgur.com/c9CbytZ.png" url:@"https://google.com"],
-                                                [SCISetting buttonCellWithTitle:@"Button Cell"
-                                                                           subtitle:@""
-                                                                               icon:[SCISymbol symbolWithName:@"oval.inset.filled"]
-                                                                             action:^(void) { [SCIUtils showConfirmation:^(void){}]; }
-                                                ],
-                                                [SCISetting menuCellWithTitle:@"Menu Cell" subtitle:@"Change the value on the right" menu:[self menus][@"test"]],
-                                                [SCISetting navigationCellWithTitle:@"Navigation Cell"
-                                                                           subtitle:@""
-                                                                               icon:[SCISymbol symbolWithName:@"rectangle.stack"]
-                                                                        navSections:@[@{
-                                                                            @"header": @"",
-                                                                            @"rows": @[]
-                                                                        }]
-                                                ]
-                                            ],
-                                            @"footer": @"_ Example"
-                                        }
-                                        ]
+                                        }]
                 ]
             ]
-        },
-        @{
-            @"header": @"Credits",
-            @"rows": @[
-                [SCISetting linkCellWithTitle:@"Developer" subtitle:@"SoCuul" imageUrl:@"https://i.imgur.com/c9CbytZ.png" url:@"https://socuul.dev"],
-                [SCISetting linkCellWithTitle:@"View Repo" subtitle:@"View the tweak's source code on GitHub" imageUrl:@"https://i.imgur.com/BBUNzeP.png" url:@"https://github.com/SoCuul/SCInsta"]
-            ],
-            @"footer": [NSString stringWithFormat:@"SCInsta %@\n\nInstagram v%@", SCIVersionString, [SCIUtils IGVersionString]]
         }
     ];
 }

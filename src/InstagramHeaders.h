@@ -166,6 +166,7 @@
 @interface IGFeedItemMediaCell : UICollectionViewCell
 @property(retain, nonatomic) IGMedia *post;
 - (UIImage *)mediaCellCurrentlyDisplayedImage;
+- (id)mediaCellFeedItem;
 @end
 
 @interface IGFeedItemPhotoCell : IGFeedItemMediaCell
@@ -251,6 +252,10 @@
 
 @interface IGDirectVisualMessage : NSObject
 - (id)rawVideo;
+@end
+
+@interface IGDirectThreadMetadata : NSObject
+@property (readonly, copy, nonatomic) NSArray *users;
 @end
 
 @interface IGUser : NSObject
@@ -489,7 +494,7 @@
 - (void)notesBubbleEditorViewControllerDidUpdateWithCustomThemeCreationModel:(id)model;
 @end
 
-@interface _TtC20IGDirectNotesUISwift41IGDirectNotesBubbleEditorColorPaletteView : UIView
+@interface _TtC26IGNotesBubbleCreationSwift41IGDirectNotesBubbleEditorColorPaletteView : UIView
 @property (nonatomic, copy) UIColor *backgroundColor; // new
 @property (nonatomic, copy) UIColor *textColor; // new
 @property (nonatomic, copy) NSString *emojiText; // new
@@ -498,7 +503,7 @@
 - (void)applySCICustomTheme:(NSString *)target; // new
 @end
 
-@interface _TtC20IGDirectNotesUISwift39IGDirectNotesBubbleEditorViewController : UIViewController
+@interface _TtC26IGNotesBubbleCreationSwift39IGDirectNotesBubbleEditorViewController : UIViewController
 @property (nonatomic) IGDirectNotesComposerViewController *delegate;
 @end
 
@@ -590,86 +595,16 @@ static UIViewController * _Nonnull topMostController() {
     return topController;
 }
 
-@class FLEXAlert, FLEXAlertAction;
-
-typedef void (^FLEXAlertReveal)(void);
-typedef void (^FLEXAlertBuilder)(FLEXAlert *make);
-typedef FLEXAlert * _Nonnull (^FLEXAlertStringProperty)(NSString * _Nullable);
-typedef FLEXAlert * _Nonnull (^FLEXAlertStringArg)(NSString * _Nullable);
-typedef FLEXAlert * _Nonnull (^FLEXAlertTextField)(void(^configurationHandler)(UITextField *textField));
-typedef FLEXAlertAction * _Nonnull (^FLEXAlertAddAction)(NSString *title);
-typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionStringProperty)(NSString * _Nullable);
-typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionProperty)(void);
-typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionBOOLProperty)(BOOL);
-typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSArray<NSString *> *strings));
-
-@interface FLEXAlert : NSObject
-
-// Shows a simple alert with one button which says "Dismiss"
-+ (void)showAlert:(NSString * _Nullable)title message:(NSString * _Nullable)message from:(UIViewController *)viewController;
-
-// Shows a simple alert with no buttons and only a title, for half a second
-+ (void)showQuickAlert:(NSString *)title from:(UIViewController *)viewController;
-
-// Construct and display an alert
-+ (void)makeAlert:(FLEXAlertBuilder)block showFrom:(UIViewController *)viewController;
-// Construct and display an action sheet-style alert
-+ (void)makeSheet:(FLEXAlertBuilder)block
-         showFrom:(UIViewController *)viewController
-           source:(id)viewOrBarItem;
-
-// Construct an alert
-+ (UIAlertController *)makeAlert:(FLEXAlertBuilder)block;
-// Construct an action sheet-style alert
-+ (UIAlertController *)makeSheet:(FLEXAlertBuilder)block;
-
-// Set the alert's title.
-///
-// Call in succession to append strings to the title.
-@property (nonatomic, readonly) FLEXAlertStringProperty title;
-// Set the alert's message.
-///
-// Call in succession to append strings to the message.
-@property (nonatomic, readonly) FLEXAlertStringProperty message;
-// Add a button with a given title with the default style and no action.
-@property (nonatomic, readonly) FLEXAlertAddAction button;
-// Add a text field with the given (optional) placeholder text.
-@property (nonatomic, readonly) FLEXAlertStringArg textField;
-// Add and configure the given text field.
-///
-// Use this if you need to more than set the placeholder, such as
-// supply a delegate, make it secure entry, or change other attributes.
-@property (nonatomic, readonly) FLEXAlertTextField configuredTextField;
-
-@end
-
-@interface FLEXAlertAction : NSObject
-
-// Set the action's title.
-///
-// Call in succession to append strings to the title.
-@property (nonatomic, readonly) FLEXAlertActionStringProperty title;
-// Make the action destructive. It appears with red text.
-@property (nonatomic, readonly) FLEXAlertActionProperty destructiveStyle;
-// Make the action cancel-style. It appears with a bolder font.
-@property (nonatomic, readonly) FLEXAlertActionProperty cancelStyle;
-// Enable or disable the action. Enabled by default.
-@property (nonatomic, readonly) FLEXAlertActionBOOLProperty enabled;
-// Give the button an action. The action takes an array of text field strings.
-@property (nonatomic, readonly) FLEXAlertActionHandler handler;
-// Access the underlying UIAlertAction, should you need to change it while
-// the encompassing alert is being displayed. For example, you may want to
-// enable or disable a button based on the input of some text fields in the alert.
-// Do not call this more than once per instance.
-@property (nonatomic, readonly) UIAlertAction *action;
-
-@end
-@interface FLEXManager : NSObject
+// ── SCIFLEX ─────────────────────────────────────────────────────────────────
+@interface SCIFLEXManager : NSObject
 + (instancetype)sharedManager;
 - (void)showExplorer;
 - (void)hideExplorer;
 - (void)toggleExplorer;
 @end
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 // ─── Hidden Chats feature ───────────────────────────────────────────────────
 
 // DM inbox data source — provides thread items for the main inbox list
@@ -724,6 +659,16 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 @interface IGCommentAnimatedStickerView : UIView
 @end
 
+// IG421: IGFeedItemHeaderView + setTimestampText: are gone; IGFeedItemHeader is the live class
+@interface IGFeedItemHeaderViewModel : NSObject
+@property (readonly, nonatomic) NSDate *takenAt;
+@end
+
+@interface IGFeedItemHeader : UIView
+@property (readonly, nonatomic) IGFeedItemHeaderViewModel *viewModel;
+@end
+
+// IG421: IGTimeLabel is gone
 @interface IGFeedItemHeaderView : UIView
 - (void)setTimestampText:(NSString *)timestamp;
 @end
@@ -731,6 +676,10 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 @interface IGTimeLabel : UILabel
 - (void)setTimestamp:(NSNumber *)ts;
 @end
+
+@interface IGMainFeedViewController : UIViewController
+@end
+
 
 // ─── DM audio / animated media ───────────────────────────────────────────────
 @interface IGDirectVoiceMessageBubbleView : UIView
@@ -774,6 +723,9 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 @interface IGReelViewersViewController : UIViewController
 @end
 
+@interface IGStoryViewersListViewController : NSObject
+@end
+
 @interface IGStoryViewerViewModel : NSObject
 - (void)markStorySeen:(id)story;
 @end
@@ -787,4 +739,21 @@ typedef FLEXAlertAction * _Nonnull (^FLEXAlertActionHandler)(void(^handler)(NSAr
 // ─── DM message section controllers ─────────────────────────────────────────
 @interface IGDirectTextMessageSectionController : NSObject
 - (NSArray *)menuItems;
+@end
+
+// ─── DM inbox context menu (builds the long-press popup in DM list) ──────────
+@interface IGDirectInboxContextMenuCoordinator : NSObject
+- (UIContextMenuConfiguration *)networkingCoordinator_contextMenuConfigurationForThreadCellAtIndexPath:(NSIndexPath *)indexPath;
+@end
+
+// ─── IGListKit adapter ────────────────────────────────────────────────────────
+@interface IGListAdapter : NSObject
+- (nullable id)objectAtSection:(NSInteger)section;
+// UICollectionViewDelegate context menu methods (IGListAdapter IS the cv delegate)
+- (UIContextMenuConfiguration *)collectionView:(UICollectionView *)collectionView
+    contextMenuConfigurationForItemsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths
+    point:(CGPoint)point;
+- (UIContextMenuConfiguration *)collectionView:(UICollectionView *)collectionView
+    contextMenuConfigurationForItemAtIndexPath:(NSIndexPath *)indexPath
+    point:(CGPoint)point;
 @end

@@ -1,7 +1,43 @@
 #import <substrate.h>
+#import <objc/runtime.h>
 #import "InstagramHeaders.h"
 #import "Tweak.h"
 #import "Utils.h"
+
+// MARK: - FLEX Explorer triggers
+
+// Trigger 1: Shake gesture (always enabled)
+%hook UIWindow
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    if (motion == UIEventSubtypeMotionShake)
+        [[SCIFLEXManager sharedManager] showExplorer];
+    %orig;
+}
+%end
+
+// Trigger 2: 4-finger tap (opt-in via settings)
+// Hooked on UIApplication so it intercepts taps globally across all windows.
+static const char kSCIFLEXTapGestureKey = 0;
+
+%hook UIApplication
+- (void)setDelegate:(id<UIApplicationDelegate>)delegate {
+    %orig;
+    if (![SCIUtils getBoolPref:@"flex_four_finger_tap"]) return;
+    // Attach a single 4-finger tap recognizer to the key window once the
+    // app delegate is set (earliest safe point after the window exists).
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIWindow *window = [UIApplication sharedApplication].keyWindow;
+        if (!window || objc_getAssociatedObject(window, &kSCIFLEXTapGestureKey)) return;
+        UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc]
+            initWithTarget:[SCIFLEXManager sharedManager]
+                    action:@selector(showExplorer)];
+        tap.numberOfTouchesRequired = 4;
+        tap.numberOfTapsRequired = 1;
+        [window addGestureRecognizer:tap];
+        objc_setAssociatedObject(window, &kSCIFLEXTapGestureKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    });
+}
+%end
 
 ///////////////////////////////////////////////////////////
 
@@ -77,19 +113,11 @@ BOOL dmVisualMsgsViewedButtonEnabled = false;
     NSLog(@"[SCInsta] Cleaning cache...");
     [SCIUtils cleanCache];
 
-    if ([SCIUtils getBoolPref:@"flex_app_launch"]) {
-        [[objc_getClass("FLEXManager") sharedManager] showExplorer];
-    }
-
     return true;
 }
 
 - (void)applicationDidBecomeActive:(id)arg1 {
     %orig;
-    
-    if ([SCIUtils getBoolPref:@"flex_app_start"]) {
-        [[objc_getClass("FLEXManager") sharedManager] showExplorer];
-    }
 }
 %end
 
@@ -142,20 +170,24 @@ shouldPersistLastBugReportId:(id)arg6
 %end
 
 // Disable screenshot logging/detection
-%hook IGDirectVisualMessageViewerSession
-- (id)visualMessageViewerController:(id)arg1 didDetectScreenshotForVisualMessage:(id)arg2 atIndex:(NSInteger)arg3 { NONVOID_HANDLESCREENSHOT(%orig); }
+// Old: IGDirectVisualMessageViewerSession (moved to Swift)
+%hook _TtC34IGDirectVisualMessageViewerSession34IGDirectVisualMessageViewerSession
+- (void)resetWithReason:(long long)arg1 { VOID_HANDLESCREENSHOT(%orig); }
 %end
 
-%hook IGDirectVisualMessageReplayService
-- (id)visualMessageViewerController:(id)arg1 didDetectScreenshotForVisualMessage:(id)arg2 atIndex:(NSInteger)arg3 { NONVOID_HANDLESCREENSHOT(%orig); }
+// Old: IGDirectVisualMessageReplayService (moved to Swift)
+%hook _TtC31IGDirectVisualMessageServiceKit34IGDirectVisualMessageReplayService
 %end
 
-%hook IGDirectVisualMessageReportService
-- (id)visualMessageViewerController:(id)arg1 didDetectScreenshotForVisualMessage:(id)arg2 atIndex:(NSInteger)arg3 { NONVOID_HANDLESCREENSHOT(%orig); }
+// Intercept screenshot detection at the event handler level
+%hook IGDirectVisualMessageViewerEventHandler
+- (void)visualMessageViewerController:(id)arg1 didDetectScreenshotForVisualMessage:(id)arg2 atIndex:(long long)arg3 { VOID_HANDLESCREENSHOT(%orig); }
 %end
+
+// Old: IGDirectVisualMessageReportService (gone, no replacement with this method)
 
 %hook IGDirectVisualMessageScreenshotSafetyLogger
-- (id)initWithUserSession:(id)arg1 entryPoint:(NSInteger)arg2 {
+- (id)initWithUserSession:(id)arg1 entryPoint:(long long)arg2 {
     if ([SCIUtils getBoolPref:@"remove_screenshot_alert"]) {
         NSLog(@"[SCInsta] Disable visual message screenshot safety logger");
         return nil;
@@ -165,16 +197,10 @@ shouldPersistLastBugReportId:(id)arg6
 }
 %end
 
-%hook IGScreenshotObserver
-- (id)initForController:(id)arg1 { NONVOID_HANDLESCREENSHOT(%orig); }
-%end
+// IGScreenshotObserver and IGScreenshotObserverDelegate gone — detection handled via delegate methods below
 
-%hook IGScreenshotObserverDelegate
-- (void)screenshotObserverDidSeeScreenshotTaken:(id)arg1 { VOID_HANDLESCREENSHOT(%orig); }
-- (void)screenshotObserverDidSeeActiveScreenCapture:(id)arg1 event:(NSInteger)arg2 { VOID_HANDLESCREENSHOT(%orig); }
-%end
-
-%hook IGDirectMediaViewerViewController
+// Old: IGDirectMediaViewerViewController (moved to Swift)
+%hook _TtC27IGDirectMediaViewerKitSwift33IGDirectMediaViewerViewController
 - (void)screenshotObserverDidSeeScreenshotTaken:(id)arg1 { VOID_HANDLESCREENSHOT(%orig); }
 - (void)screenshotObserverDidSeeActiveScreenCapture:(id)arg1 event:(NSInteger)arg2 { VOID_HANDLESCREENSHOT(%orig); }
 %end
@@ -687,28 +713,6 @@ BOOL showSearchSectionLabelForTag(NSInteger tag) {
     }
     else {
         return %orig;
-    }
-}
-%end
-
-/////////////////////////////////////////////////////////////////////////////
-
-// FLEX explorer gesture handler
-%hook IGRootViewController
-- (void)viewDidLoad {
-    %orig;
-    
-    // Recognize 5-finger long press
-    UILongPressGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(handleLongPress:)];
-    longPress.minimumPressDuration = 1;
-    longPress.numberOfTouchesRequired = 5;
-    [self.view addGestureRecognizer:longPress];
-}
-%new - (void)handleLongPress:(UILongPressGestureRecognizer *)sender {
-    if (sender.state != UIGestureRecognizerStateBegan) return;
-
-    if ([SCIUtils getBoolPref:@"flex_instagram"]) {
-        [[objc_getClass("FLEXManager") sharedManager] showExplorer];
     }
 }
 %end
