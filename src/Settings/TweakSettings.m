@@ -173,6 +173,7 @@
                                                 [SCISetting switchCellWithTitle:@"Download feed posts" subtitle:@"Long-press with finger(s) to download posts in the home tab" defaultsKey:@"dw_feed_posts"],
                                                 [SCISetting switchCellWithTitle:@"Download all carousel images" subtitle:@"When long-pressing a multi-photo post, ask to download every image at once" defaultsKey:@"dw_carousel_all"],
                                                 [SCISetting switchCellWithTitle:@"Download reels" subtitle:@"Long-press with finger(s) on a reel to download" defaultsKey:@"dw_reels"],
+                                                [SCISetting switchCellWithTitle:@"Download button on reels" subtitle:@"Show a dedicated download button above the like button on reel pages" defaultsKey:@"reels_download_button"],
                                                 [SCISetting switchCellWithTitle:@"Download stories" subtitle:@"Long-press with finger(s) while viewing someone's story to download" defaultsKey:@"dw_story"],
                                                 [SCISetting switchCellWithTitle:@"Download DM media" subtitle:@"Long-press on a photo or video in a DM conversation to save it" defaultsKey:@"dw_dm_media"],
                                                 [SCISetting switchCellWithTitle:@"Save profile picture" subtitle:@"On someone's profile, click their profile picture to enlarge it, then hold to download" defaultsKey:@"save_profile"]

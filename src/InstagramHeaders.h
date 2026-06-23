@@ -190,6 +190,7 @@
 @property(readonly, nonatomic) IGMedia *video;
 
 - (void)addLongPressGestureRecognizer; // new
+- (void)sciDownloadReel; // new
 @end
 
 @interface IGSundialViewerPhotoView : UIView

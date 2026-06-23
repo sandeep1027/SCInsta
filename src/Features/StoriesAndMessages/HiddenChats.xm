@@ -65,9 +65,10 @@ static SCIActionProvider _sciCapturedActionProvider = nil;
 
 // ─────────────────────────────────────────────────────────────────
 // MARK: - Filter inbox
+// In IG 432+, classes moved to Swift modules, use mangled names
 // ─────────────────────────────────────────────────────────────────
 
-%hook IGDirectInboxListAdapterDataSource
+%hook _TtC34IGDirectInboxListAdapterDataSource34IGDirectInboxListAdapterDataSource
 
 - (NSArray *)objectsForListAdapter:(id)arg1 {
     static dispatch_once_t once;
@@ -85,7 +86,7 @@ static SCIActionProvider _sciCapturedActionProvider = nil;
 
 %end
 
-%hook IGDirectInboxSearchListAdapterDataSource
+%hook _TtC36IGDirectInboxSearchListAdapterDataSource36IGDirectInboxSearchListAdapterDataSource
 
 - (NSArray *)objectsForListAdapter:(id)arg1 {
     NSArray *orig = %orig;
@@ -103,9 +104,10 @@ static SCIActionProvider _sciCapturedActionProvider = nil;
 // MARK: - Filter message requests (non-follower / pending inbox)
 // Non-follower chats appear in a separate pending inbox VC, not the
 // main IGDirectInboxListAdapterDataSource, so they need their own filter.
+// In IG 432+, this moved to Swift module
 // ─────────────────────────────────────────────────────────────────
 
-%hook IGDirectPendingInboxViewController
+%hook IGDirectPendingInboxViewControllerSwift
 
 - (NSArray *)objectsForListAdapter:(id)arg1 {
     static dispatch_once_t once;

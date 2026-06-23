@@ -107,12 +107,18 @@ static void copyURLAndNotify(NSURL *url, NSString *username) {
 %new - (void)sciHandleCopyLinkLongPress:(UILongPressGestureRecognizer *)sender {
     if (sender.state != UIGestureRecognizerStateBegan) return;
 
-    IGMedia *media = self.video;
-    if (!media) return;
+    // .video property was renamed in IG 425 — access safely via KVC with fallbacks
+    id media = nil;
+    @try { media = [self valueForKey:@"video"]; } @catch (...) {}
+    if (!media) @try { media = [self valueForKey:@"_video"]; } @catch (...) {}
+    if (!media) @try { media = [self valueForKey:@"_media"]; } @catch (...) {}
+    if (!media) @try { media = [self valueForKey:@"media"]; } @catch (...) {}
+    if (!media) @try { media = [self valueForKey:@"_feedItem"]; } @catch (...) {}
 
     NSString *code = nil;
-    if ([media respondsToSelector:@selector(code)]) {
-        code = [media code];
+    if (media) {
+        @try { code = [media valueForKey:@"code"]; } @catch (...) {}
+        if (!code.length) @try { code = [[media valueForKey:@"mediaOrAd"] valueForKey:@"code"]; } @catch (...) {}
     }
 
     NSURL *url = postURLForCode(code);

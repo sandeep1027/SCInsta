@@ -233,19 +233,72 @@ static void initDownloaders () {
 
     // In IG421 the cell stores the media in _mediaPassthrough (IGMedia *),
     // the old `self.video` property no longer exists on this cell.
+    [self sciDownloadReel];
+}
+%new - (void)sciDownloadReel {
     IGMedia *media = MSHookIvar<IGMedia *>(self, "_mediaPassthrough");
     NSURL *videoUrl = [SCIUtils getVideoUrlForMedia:media];
     if (!videoUrl) {
         [SCIUtils showErrorHUDWithDescription:@"Could not extract video url from reel"];
-
         return;
     }
-
-    // Download video & show in share menu
     initDownloaders();
     [videoDownloadDelegate downloadFileWithURL:videoUrl
                                  fileExtension:[[videoUrl lastPathComponent] pathExtension]
                                       hudLabel:nil];
+}
+%end
+
+// Download button injected into the reels right-side action bar (IGSundialViewerVerticalUFI)
+#define kSCIReelDownloadBtnTag 0x5C1D7
+
+%hook IGSundialViewerVerticalUFI
+- (void)didMoveToWindow {
+    %orig;
+    if (![SCIUtils getBoolPref:@"dw_reels"]) return;
+    if ([self viewWithTag:kSCIReelDownloadBtnTag]) return;
+
+    UIButton *btn = [UIButton buttonWithType:UIButtonTypeSystem];
+    btn.tag = kSCIReelDownloadBtnTag;
+    UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:26
+                                                                                      weight:UIImageSymbolWeightMedium];
+    UIImage *icon = [UIImage systemImageNamed:@"arrow.down.circle.fill" withConfiguration:cfg];
+    [btn setImage:icon forState:UIControlStateNormal];
+    btn.tintColor = [UIColor whiteColor];
+    [btn addTarget:self action:@selector(sciHandleDownloadTap)
+  forControlEvents:UIControlEventTouchUpInside];
+    [self addSubview:btn];
+}
+
+- (void)layoutSubviews {
+    %orig;
+    UIView *btn = [self viewWithTag:kSCIReelDownloadBtnTag];
+    if (!btn) return;
+
+    BOOL enabled = [SCIUtils getBoolPref:@"dw_reels"];
+    btn.hidden = !enabled;
+    if (!enabled) return;
+
+    // Shift all existing subviews down to make room for the download button at the top
+    CGFloat btnH = 44.0;
+    CGFloat gap = 8.0;
+    for (UIView *sub in self.subviews) {
+        if (sub == btn) continue;
+        CGRect f = sub.frame;
+        f.origin.y += btnH + gap;
+        sub.frame = f;
+    }
+    CGFloat w = self.bounds.size.width;
+    btn.frame = CGRectMake((w - btnH) / 2.0, 0, btnH, btnH);
+}
+
+%new - (void)sciHandleDownloadTap {
+    // Walk up the superview chain to find the IGSundialViewerVideoCell that owns this UFI
+    UIView *v = self;
+    while (v && ![v isKindOfClass:%c(IGSundialViewerVideoCell)]) {
+        v = v.superview;
+    }
+    if (v) [(id)v sciDownloadReel];
 }
 %end
 
