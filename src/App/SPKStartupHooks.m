@@ -111,6 +111,8 @@ FOUNDATION_EXPORT void SPKInstallInstantsManualSeenHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallInstantsHideInInboxHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallVisualMsgModifierHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallNoSuggestedChatsHooksIfEnabled(void);
+FOUNDATION_EXPORT void SPKInstallHiddenChatsHooksIfEnabled(void);
+FOUNDATION_EXPORT void SPKInstallHideShareRecipientsHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallChangeThemeConfirmHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallFollowRequestConfirmHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallDisableTypingStatusHooksIfEnabled(void);
@@ -120,7 +122,6 @@ FOUNDATION_EXPORT void SPKInstallHideFriendsMapHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallFakeLocationHooksIfNeeded(void);
 FOUNDATION_EXPORT void SPKInstallFriendsMapFakeLocationButtonHooksIfNeeded(void);
 FOUNDATION_EXPORT void SPKInstallKeepDeletedMessagesHooksIfEnabled(void);
-FOUNDATION_EXPORT void SPKInstallHiddenChatsHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallPresenceNotificationsHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallAccurateActiveStatusHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallCallConfirmHooksIfEnabled(void);
@@ -337,6 +338,7 @@ void SPKInstallMessagesSurfaceHooksIfNeeded(void) {
     SPK_INSTALL(SPKInstallVisualMsgModifierHooksIfEnabled);
     SPK_INSTALL(SPKInstallNoSuggestedChatsHooksIfEnabled);
     SPK_INSTALL(SPKInstallHiddenChatsHooksIfEnabled);
+    SPK_INSTALL(SPKInstallHideShareRecipientsHooksIfEnabled);
     SPK_INSTALL(SPKInstallChangeThemeConfirmHooksIfEnabled);
     SPK_INSTALL(SPKInstallFollowRequestConfirmHooksIfEnabled);
     SPK_INSTALL(SPKInstallDisableTypingStatusHooksIfEnabled);
@@ -412,6 +414,7 @@ void SPKInstallGeneralUIHooksIfNeeded(void) {
     SPK_INSTALL(SPKInstallShareSheetPinsHooksIfNeeded);
     SPK_INSTALL(SPKInstallSearchPinsHooksIfNeeded);
     SPK_INSTALL(SPKInstallRestoreAccountSearchHooksIfNeeded);
+    SPK_INSTALL(SPKInstallHideShareRecipientsHooksIfEnabled);
     SPK_INSTALL(SPKInstallHideMetaAIHooksIfEnabled);
     // Installed regardless of the toggles: both are read at call time.
     SPK_INSTALL(SPKInstallHideMuseHooksIfNeeded);

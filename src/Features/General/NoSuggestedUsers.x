@@ -23,6 +23,10 @@ static inline BOOL SPKHideSubscriptionSuggestedUsers(void) {
     return [SPKUtils getBoolPref:@"general_hide_suggested_users_subscriptions"];
 }
 
+static inline BOOL SPKHideSearchSuggestedUsers(void) {
+    return [SPKUtils getBoolPref:@"general_hide_suggested_users_search"];
+}
+
 %group SPKNoSuggestedUsersHooks
 
 // "Welcome to instagram" suggested users in feed
@@ -246,6 +250,26 @@ static inline BOOL SPKHideSubscriptionSuggestedUsers(void) {
 }
 %end
 
+%hook IGSuggestedUsersSearchListAdapterDataSource
+- (id)objectsForListAdapter:(id)arg1 {
+    if (SPKHideSearchSuggestedUsers()) {
+        SPKLog(@"General", @"[Sparkle] Hiding suggested users: suggested users search data source");
+        return @[];
+    }
+    return %orig;
+}
+%end
+
+%hook IGDiscoverPeopleSearchListAdapterDataSource
+- (id)objectsForListAdapter:(id)arg1 {
+    if (SPKHideSearchSuggestedUsers()) {
+        SPKLog(@"General", @"[Sparkle] Hiding suggested users: discover people search data source");
+        return @[];
+    }
+    return %orig;
+}
+%end
+
 %end
 
 void SPKInstallNoSuggestedUsersHooksIfEnabled(void) {
@@ -253,7 +277,8 @@ void SPKInstallNoSuggestedUsersHooksIfEnabled(void) {
         !SPKHideProfileSuggestedUsers() &&
         !SPKHideActivitySuggestedUsers() &&
         !SPKHideFollowListSuggestedUsers() &&
-        !SPKHideSubscriptionSuggestedUsers()) {
+        !SPKHideSubscriptionSuggestedUsers() &&
+        !SPKHideSearchSuggestedUsers()) {
         return;
     }
 

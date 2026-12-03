@@ -13,6 +13,9 @@ FOUNDATION_EXPORT void SPKLogMessage(NSString *category,
                                      os_log_type_t type,
                                      NSString *format, ...) NS_FORMAT_FUNCTION(3, 4);
 
+/// The last few hundred Sparkle log lines, oldest first, for sharing in a bug report.
+FOUNDATION_EXPORT NSString *SPKRecentLogText(void);
+
 /// How Sparkle treats Instagram's Liquid Glass gates (interface_liquid_glass_mode).
 typedef NS_ENUM(NSInteger, SPKLiquidGlassMode) {
     /// Instagram's own rollout decides.

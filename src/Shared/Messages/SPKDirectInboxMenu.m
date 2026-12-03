@@ -18,6 +18,7 @@
 @interface SPKDirectInboxMenuTransformerEntry : NSObject
 @property (nonatomic, copy) NSString *identifier;
 @property (nonatomic, assign) NSInteger order;
+@property (nonatomic, copy) BOOL (^isActive)(void);
 @property (nonatomic, copy) SPKDirectInboxMenuTransformer transformer;
 @end
 
@@ -44,6 +45,32 @@ static id SPKDirectInboxMenuKVCObject(id target, NSString *key) {
     }
 }
 
+/// `actionProvider` is not a public property. KVC sometimes finds the block and
+/// sometimes does not, depending on which configuration Instagram handed back.
+static BOOL SPKDirectInboxMenuObjectIsBlock(id object) {
+    static Class blockClass;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        id sample = ^{
+        };
+        blockClass = [sample class];
+        while (blockClass && class_getSuperclass(blockClass) != [NSObject class])
+            blockClass = class_getSuperclass(blockClass);
+    });
+    return blockClass != Nil && [object isKindOfClass:blockClass];
+}
+
+static UIContextMenuActionProvider SPKDirectInboxMenuActionProvider(UIContextMenuConfiguration *configuration) {
+    id provider = SPKDirectInboxMenuKVCObject(configuration, @"actionProvider");
+    if (!SPKDirectInboxMenuObjectIsBlock(provider))
+        provider = SPKDirectInboxMenuKVCObject(configuration, @"_actionProvider");
+    if (!SPKDirectInboxMenuObjectIsBlock(provider))
+        return nil;
+    // Copy before the configuration's stack frame goes away. A stack block read
+    // through KVC becomes a dangling pointer by the time UIKit asks for the menu.
+    return [provider copy];
+}
+
 void SPKDirectInboxMenuRegisterProvider(NSString *identifier, NSInteger order, SPKDirectInboxMenuProvider provider) {
     if (identifier.length == 0 || !provider)
         return;
@@ -67,8 +94,11 @@ void SPKDirectInboxMenuRegisterProvider(NSString *identifier, NSInteger order, S
     }];
 }
 
-void SPKDirectInboxMenuRegisterTransformer(NSString *identifier, NSInteger order, SPKDirectInboxMenuTransformer transformer) {
-    if (identifier.length == 0 || !transformer)
+void SPKDirectInboxMenuRegisterTransformer(NSString *identifier,
+                                           NSInteger order,
+                                           BOOL (^isActive)(void),
+                                           SPKDirectInboxMenuTransformer transformer) {
+    if (identifier.length == 0 || !isActive || !transformer)
         return;
     if (!SPKDirectInboxMenuTransformerEntries)
         SPKDirectInboxMenuTransformerEntries = [NSMutableArray array];
@@ -81,6 +111,7 @@ void SPKDirectInboxMenuRegisterTransformer(NSString *identifier, NSInteger order
     SPKDirectInboxMenuTransformerEntry *entry = [SPKDirectInboxMenuTransformerEntry new];
     entry.identifier = identifier;
     entry.order = order;
+    entry.isActive = isActive;
     entry.transformer = transformer;
     [SPKDirectInboxMenuTransformerEntries addObject:entry];
     [SPKDirectInboxMenuTransformerEntries sortUsingComparator:^NSComparisonResult(SPKDirectInboxMenuTransformerEntry *a, SPKDirectInboxMenuTransformerEntry *b) {
@@ -115,7 +146,19 @@ static id SPKDirectInboxMenuViewModelForIndexPath(id controller, id indexPath) {
     }
 
     NSInteger section = [(NSIndexPath *)indexPath section];
-    id sectionController = ((id (*)(id, SEL, NSInteger))objc_msgSend)(adapter, sectionControllerSelector, section);
+    id sectionController = nil;
+    @try {
+        sectionController = ((id (*)(id, SEL, NSInteger))objc_msgSend)(adapter, sectionControllerSelector, section);
+    } @catch (NSException *exception) {
+        // ListKit raises for an index path that no longer matches the adapter
+        // (a diff landing under a long press). Letting that escape the delegate
+        // callback cancels the interaction, so the popup never appears.
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Skipped: sectionControllerForSection: threw section=%ld adapter=%@ exception=%@",
+               (long)section,
+               NSStringFromClass([adapter class]),
+               exception.name);
+        return nil;
+    }
     id viewModel = SPKDirectInboxMenuKVCObject(sectionController, @"viewModel");
     if (!viewModel)
         viewModel = [SPKUtils getIvarForObj:sectionController name:"_viewModel"];
@@ -131,6 +174,38 @@ static id SPKDirectInboxMenuViewModelForIndexPath(id controller, id indexPath) {
                sectionController);
     }
     return viewModel;
+}
+
+/// The rows every registered feature wants on this thread's menu right now.
+static NSArray<UIMenuElement *> *SPKDirectInboxMenuSparkleElements(NSArray<SPKDirectInboxMenuEntry *> *entries,
+                                                                   SPKDirectThreadContext *context,
+                                                                   id viewModel) {
+    NSMutableArray<UIMenuElement *> *sparkleElements = [NSMutableArray array];
+    for (SPKDirectInboxMenuEntry *entry in entries) {
+        NSArray<UIMenuElement *> *elements = nil;
+        @try {
+            elements = entry.provider(context, viewModel);
+        } @catch (NSException *exception) {
+            SPKLog(@"Messages", @"[Sparkle InboxMenu] Provider %@ threw exception=%@ reason=%@",
+                   entry.identifier,
+                   exception.name,
+                   exception.reason);
+            continue;
+        }
+        for (UIMenuElement *element in elements ?: @[]) {
+            if ([element isKindOfClass:[UIMenuElement class]])
+                [sparkleElements addObject:element];
+        }
+    }
+    return sparkleElements;
+}
+
+static BOOL SPKDirectInboxMenuHasActiveTransformer(NSArray<SPKDirectInboxMenuTransformerEntry *> *entries) {
+    for (SPKDirectInboxMenuTransformerEntry *entry in entries) {
+        if (entry.isActive())
+            return YES;
+    }
+    return NO;
 }
 
 static id SPKDirectInboxMenuWrapConfigurationForViewModel(id viewModel, id configuration) {
@@ -150,30 +225,49 @@ static id SPKDirectInboxMenuWrapConfigurationForViewModel(id viewModel, id confi
     }
 
     UIContextMenuConfiguration *original = (UIContextMenuConfiguration *)configuration;
-    UIContextMenuActionProvider originalProvider = SPKDirectInboxMenuKVCObject(original, @"actionProvider");
-    UIContextMenuContentPreviewProvider originalPreview = SPKDirectInboxMenuKVCObject(original, @"previewProvider");
-    id<NSCopying> originalIdentifier = SPKDirectInboxMenuKVCObject(original, @"identifier");
+
     NSArray<SPKDirectInboxMenuEntry *> *entries = [SPKDirectInboxMenuEntries copy];
     NSArray<SPKDirectInboxMenuTransformerEntry *> *transformerEntries = [SPKDirectInboxMenuTransformerEntries copy];
+    // With nothing to add or change, the long press stays Instagram's own.
+    if (!SPKDirectInboxMenuHasActiveTransformer(transformerEntries) &&
+        SPKDirectInboxMenuSparkleElements(entries, context, viewModel).count == 0)
+        return configuration;
+
+    UIContextMenuActionProvider originalProvider = SPKDirectInboxMenuActionProvider(original);
+    // A replacement with no Instagram action block has no Delete / Mute / Unread
+    // rows. UIKit treats that empty menu as a cancelled long-press. Keep the
+    // original configuration so the submenu still opens.
+    if (!originalProvider) {
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Kept Instagram menu: action provider unreadable threadId=%@ configuration=%@<%p>",
+               context.threadId ?: @"(unknown)",
+               NSStringFromClass([original class]),
+               original);
+        return configuration;
+    }
 
     UIContextMenuActionProvider wrappedProvider = ^UIMenu *(NSArray<UIMenuElement *> *suggestedActions) {
         UIMenu *baseMenu = nil;
         @try {
-            baseMenu = originalProvider ? originalProvider(suggestedActions) : [UIMenu menuWithChildren:suggestedActions ?: @[]];
+            baseMenu = originalProvider(suggestedActions);
         } @catch (NSException *exception) {
             SPKLog(@"Messages", @"[Sparkle InboxMenu] Original provider failed threadId=%@ exception=%@ reason=%@",
                    context.threadId ?: @"(unknown)",
                    exception.name,
                    exception.reason);
-            return [UIMenu menuWithChildren:suggestedActions ?: @[]];
+            baseMenu = nil;
         }
         if (![baseMenu isKindOfClass:[UIMenu class]]) {
-            SPKLog(@"Messages", @"[Sparkle InboxMenu] Original provider returned invalid menu threadId=%@ menu=%@",
+            // An empty menu is not a harmless menu: UIKit reads it as a cancelled
+            // long press and the popup never appears. Only substitute the
+            // system-suggested rows when there actually are some.
+            SPKLog(@"Messages", @"[Sparkle InboxMenu] Original provider returned invalid menu threadId=%@ menu=%@ suggested=%lu",
                    context.threadId ?: @"(unknown)",
-                   baseMenu);
-            return [UIMenu menuWithChildren:suggestedActions ?: @[]];
+                   baseMenu,
+                   (unsigned long)suggestedActions.count);
+            return suggestedActions.count > 0 ? [UIMenu menuWithChildren:suggestedActions] : nil;
         }
 
+        UIMenu *lastNonEmptyMenu = baseMenu;
         for (SPKDirectInboxMenuTransformerEntry *entry in transformerEntries) {
             UIMenu *transformedMenu = nil;
             @try {
@@ -185,29 +279,34 @@ static id SPKDirectInboxMenuWrapConfigurationForViewModel(id viewModel, id confi
                        exception.reason);
                 continue;
             }
-            if ([transformedMenu isKindOfClass:[UIMenu class]])
-                baseMenu = transformedMenu;
+            if (![transformedMenu isKindOfClass:[UIMenu class]])
+                continue;
+            baseMenu = transformedMenu;
+            if (baseMenu.children.count > 0)
+                lastNonEmptyMenu = baseMenu;
         }
 
-        NSMutableArray<UIMenuElement *> *sparkleElements = [NSMutableArray array];
-        for (SPKDirectInboxMenuEntry *entry in entries) {
-            NSArray<UIMenuElement *> *elements = nil;
-            @try {
-                elements = entry.provider(context, viewModel);
-            } @catch (NSException *exception) {
-                SPKLog(@"Messages", @"[Sparkle InboxMenu] Provider %@ threw exception=%@ reason=%@",
-                       entry.identifier,
-                       exception.name,
-                       exception.reason);
-                continue;
+        NSArray<UIMenuElement *> *sparkleElements = SPKDirectInboxMenuSparkleElements(entries, context, viewModel);
+        if (sparkleElements.count == 0) {
+            if (baseMenu.children.count > 0)
+                return baseMenu;
+            // A transformer can remove every row — the Message Preview upsell is
+            // the whole menu on some threads. Returning that empty menu would
+            // cancel the long press, so put back the menu it was handed.
+            if (lastNonEmptyMenu && lastNonEmptyMenu != baseMenu) {
+                SPKLog(@"Messages", @"[Sparkle InboxMenu] Restored menu emptied by a transformer threadId=%@ children=%lu",
+                       context.threadId ?: @"(unknown)",
+                       (unsigned long)lastNonEmptyMenu.children.count);
+                return lastNonEmptyMenu;
             }
-            for (UIMenuElement *element in elements ?: @[]) {
-                if ([element isKindOfClass:[UIMenuElement class]])
-                    [sparkleElements addObject:element];
-            }
+            // Nothing to show and nothing to add: returning this empty menu
+            // would cancel the long press. Say so, so a bug report can name
+            // the culprit instead of "the menu does not open".
+            SPKLog(@"Messages", @"[Sparkle InboxMenu] Suppressed empty menu threadId=%@ transformers=%lu",
+                   context.threadId ?: @"(unknown)",
+                   (unsigned long)transformerEntries.count);
+            return nil;
         }
-        if (sparkleElements.count == 0)
-            return baseMenu;
 
         // An inline menu renders as its own divided section rather than a nested
         // row, and putting it first in `children` keeps Sparkle's rows above
@@ -219,9 +318,19 @@ static id SPKDirectInboxMenuWrapConfigurationForViewModel(id viewModel, id confi
                                               children:sparkleElements];
         NSMutableArray<UIMenuElement *> *children = [NSMutableArray arrayWithObject:sparkleSection];
         [children addObjectsFromArray:baseMenu.children ?: @[]];
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Built menu threadId=%@ base=%lu sparkle=%lu",
+               context.threadId ?: @"(unknown)",
+               (unsigned long)baseMenu.children.count,
+               (unsigned long)sparkleElements.count);
         return [baseMenu menuByReplacingChildren:children];
     };
 
+    // A fresh configuration carrying Instagram's identifier and preview, the way
+    // upstream Sparkle does it. Mutating Instagram's own configuration instead
+    // (its action provider swapped in place) left the long press dead on some
+    // holds, traced to the Seen button row with the Hook Bisect harness.
+    UIContextMenuContentPreviewProvider originalPreview = SPKDirectInboxMenuKVCObject(original, @"previewProvider");
+    id<NSCopying> originalIdentifier = SPKDirectInboxMenuKVCObject(original, @"identifier");
     return [UIContextMenuConfiguration configurationWithIdentifier:originalIdentifier
                                                   previewProvider:originalPreview
                                                    actionProvider:wrappedProvider];
@@ -231,22 +340,54 @@ static id SPKDirectInboxMenuWrapConfigurationForViewModel(id viewModel, id confi
 // thread behind it; older ones pass the view model straight in. Both funnel into the
 // same wrap, so a feature's rows never depend on which callback is live.
 static id SPKDirectInboxMenuWrapConfiguration(id controller, id indexPath, id configuration) {
-    if (![configuration isKindOfClass:[UIContextMenuConfiguration class]])
+    if (![configuration isKindOfClass:[UIContextMenuConfiguration class]]) {
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Instagram returned no menu configuration");
         return configuration;
+    }
     return SPKDirectInboxMenuWrapConfigurationForViewModel(SPKDirectInboxMenuViewModelForIndexPath(controller, indexPath),
                                                            configuration);
 }
 
 static id SPKDirectInboxContextMenu(id self, SEL _cmd, id indexPath) {
-    return SPKDirectInboxMenuWrapConfiguration(self, indexPath, SPKDirectOrigInboxContextMenu(self, _cmd, indexPath));
+    id configuration = nil;
+    @try {
+        configuration = SPKDirectOrigInboxContextMenu(self, _cmd, indexPath);
+        return SPKDirectInboxMenuWrapConfiguration(self, indexPath, configuration);
+    } @catch (NSException *exception) {
+        // An exception escaping a context-menu delegate callback cancels the
+        // interaction outright, which looks exactly like the menu never opening.
+        // Fall back to Instagram's own configuration, untouched.
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Kept Instagram menu after exception=%@ reason=%@",
+               exception.name,
+               exception.reason);
+        return configuration;
+    }
 }
 
 static id SPKDirectInboxSwiftContextMenu(id self, SEL _cmd, id indexPath) {
-    return SPKDirectInboxMenuWrapConfiguration(self, indexPath, SPKDirectOrigInboxSwiftContextMenu(self, _cmd, indexPath));
+    id configuration = nil;
+    @try {
+        configuration = SPKDirectOrigInboxSwiftContextMenu(self, _cmd, indexPath);
+        return SPKDirectInboxMenuWrapConfiguration(self, indexPath, configuration);
+    } @catch (NSException *exception) {
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Kept Instagram menu after exception=%@ reason=%@",
+               exception.name,
+               exception.reason);
+        return configuration;
+    }
 }
 
 static id SPKDirectInboxLegacyContextMenu(id self, SEL _cmd, id viewModel) {
-    return SPKDirectInboxMenuWrapConfigurationForViewModel(viewModel, SPKDirectOrigInboxLegacyContextMenu(self, _cmd, viewModel));
+    id configuration = nil;
+    @try {
+        configuration = SPKDirectOrigInboxLegacyContextMenu(self, _cmd, viewModel);
+        return SPKDirectInboxMenuWrapConfigurationForViewModel(viewModel, configuration);
+    } @catch (NSException *exception) {
+        SPKLog(@"Messages", @"[Sparkle InboxMenu] Kept Instagram menu after exception=%@ reason=%@",
+               exception.name,
+               exception.reason);
+        return configuration;
+    }
 }
 
 static BOOL SPKDirectInboxMenuHookClass(Class inboxClass, SEL selector, IMP replacement, IMP *orig) {

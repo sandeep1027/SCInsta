@@ -185,11 +185,16 @@ void SPKInstallUnlockMessagePreviewHooksIfEnabled(void) {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         %init(SPKUnlockMessagePreviewHooks);
-        SPKDirectInboxMenuRegisterTransformer(@"message_preview", 0, ^UIMenu *(SPKDirectThreadContext *context, id viewModel, UIMenu *menu) {
-            (void)context;
-            (void)viewModel;
-            return SPKUnlockMessagePreviewEnabled() ? SPKMessagePreviewMenuByRemovingUpsell(menu) : menu;
-        });
+        SPKDirectInboxMenuRegisterTransformer(
+            @"message_preview", 0,
+            ^BOOL {
+                return SPKUnlockMessagePreviewEnabled();
+            },
+            ^UIMenu *(SPKDirectThreadContext *context, id viewModel, UIMenu *menu) {
+                (void)context;
+                (void)viewModel;
+                return SPKUnlockMessagePreviewEnabled() ? SPKMessagePreviewMenuByRemovingUpsell(menu) : menu;
+            });
         SPKDirectInboxMenuInstallHooksIfNeeded();
     });
 }

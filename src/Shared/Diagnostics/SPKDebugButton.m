@@ -334,6 +334,9 @@ static NSArray<UIMenuElement *> *SPKDebugMenuElements(void) {
     [reports addObject:SPKDebugReportAction(SPKL(@"TOOLS_DEBUG_BUTTON_MENU_VIEW_HIERARCHY"), @"duplicate", @"Hierarchy", ^NSString *(BOOL includeText) {
                  return SPKDiagnosticsHierarchyReport(includeText);
              })];
+    [reports addObject:SPKDebugReportAction(@"Sparkle Log", @"logs", @"Log", ^NSString *(__unused BOOL includeText) {
+                 return SPKRecentLogText();
+             })];
 #if SPK_DEV
     // Captured after a delay so the keyboard, a sheet or a menu can be brought
     // up first: opening this menu dismisses whatever was presented.

@@ -493,6 +493,40 @@ static NSString *SPKNormalizedLogBody(NSString *category, NSString *body, NSStri
     return resolvedBody;
 }
 
+/// The most recent log lines, kept in memory so they can be shared from the Debug
+/// Button without a Mac or a jailbreak to read the system log.
+static NSMutableArray<NSString *> *SPKRecentLogLines(void) {
+    static NSMutableArray<NSString *> *lines;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        lines = [NSMutableArray array];
+    });
+    return lines;
+}
+
+static void SPKRememberLogLine(NSString *line) {
+    static NSDateFormatter *formatter;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        formatter = [NSDateFormatter new];
+        formatter.dateFormat = @"HH:mm:ss.SSS";
+    });
+    NSMutableArray<NSString *> *lines = SPKRecentLogLines();
+    @synchronized(lines) {
+        [lines addObject:[NSString stringWithFormat:@"%@ %@", [formatter stringFromDate:[NSDate date]], line]];
+        // Large while the inbox long press is being traced.
+        if (lines.count > 6000)
+            [lines removeObjectsInRange:NSMakeRange(0, lines.count - 6000)];
+    }
+}
+
+NSString *SPKRecentLogText(void) {
+    NSMutableArray<NSString *> *lines = SPKRecentLogLines();
+    @synchronized(lines) {
+        return [lines componentsJoinedByString:@"\n"];
+    }
+}
+
 void SPKLogMessage(NSString *category, os_log_type_t type, NSString *format, ...) {
     NSString *body = @"";
     if (format.length > 0) {
@@ -506,6 +540,7 @@ void SPKLogMessage(NSString *category, os_log_type_t type, NSString *format, ...
     NSString *resolvedBody = SPKNormalizedLogBody(category, body ?: @"", &resolvedCategory);
     NSString *line = [NSString stringWithFormat:@"[Sparkle %@]: %@", resolvedCategory ?: @"General", resolvedBody ?: @""];
     os_log_with_type(OS_LOG_DEFAULT, type, "%{public}s", line.UTF8String);
+    SPKRememberLogLine(line);
 }
 
 static NSNumber *SPKNumericValueForSelector(id target, NSString *selectorName) {

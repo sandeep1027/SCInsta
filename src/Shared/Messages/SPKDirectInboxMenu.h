@@ -31,7 +31,13 @@ void SPKDirectInboxMenuRegisterProvider(NSString *identifier, NSInteger order, S
 /// Registers a feature that can transform Instagram's completed inbox menu
 /// before Sparkle's own sections are inserted. Returning nil or an invalid menu
 /// leaves the previous menu untouched.
-void SPKDirectInboxMenuRegisterTransformer(NSString *identifier, NSInteger order, SPKDirectInboxMenuTransformer transformer);
+///
+/// `isActive` is asked on every long press. While no transformer is active and no
+/// provider has a row, Sparkle leaves Instagram's menu configuration alone.
+void SPKDirectInboxMenuRegisterTransformer(NSString *identifier,
+                                           NSInteger order,
+                                           BOOL (^isActive)(void),
+                                           SPKDirectInboxMenuTransformer transformer);
 
 /// Installs the shared hook. Idempotent, and safe to call before any provider is
 /// registered: with no providers the menu is returned untouched.
