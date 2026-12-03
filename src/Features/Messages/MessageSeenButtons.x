@@ -553,6 +553,57 @@ static void SPKDirectClearActiveThreadContextForController(id controller, NSStri
     objc_setAssociatedObject(controller, kSPKDirectThreadIdAssocKey, nil, OBJC_ASSOCIATION_ASSIGN);
 }
 
+// The inbox view controller, found from the screen's top controller: up to its root,
+// then down through children, navigation stacks and presentations.
+static UIViewController *SPKDirectInboxControllerBelow(UIViewController *root, NSUInteger depth) {
+    if (!root || depth > 5)
+        return nil;
+    Class swiftInbox = SPKDirectSwiftInboxClass();
+    Class objcInbox = SPKDirectObjCInboxClass();
+    if ((swiftInbox && [root isKindOfClass:swiftInbox]) || (objcInbox && [root isKindOfClass:objcInbox]))
+        return root;
+    NSMutableArray<UIViewController *> *candidates = [root.childViewControllers mutableCopy];
+    if ([root isKindOfClass:[UINavigationController class]])
+        [candidates addObjectsFromArray:((UINavigationController *)root).viewControllers];
+    if (root.presentedViewController)
+        [candidates addObject:root.presentedViewController];
+    for (UIViewController *candidate in candidates) {
+        UIViewController *found = SPKDirectInboxControllerBelow(candidate, depth + 1);
+        if (found)
+            return found;
+    }
+    return nil;
+}
+
+/// Makes the inbox build its rows again, so a change to what reads as unread shows
+/// without leaving the screen. Instagram's list adapter has a public-shaped reload.
+static void SPKDirectInboxReloadVisibleList(void) {
+    UIViewController *root = topMostController();
+    while (root.parentViewController)
+        root = root.parentViewController;
+    UIViewController *inbox = SPKDirectInboxControllerBelow(root, 0) ?: SPKDirectInboxControllerBelow(topMostController(), 0);
+    if (!inbox) {
+        SPKLog(@"Messages", @"[Sparkle LocalSeen] Inbox reload skipped: no inbox controller on screen");
+        return;
+    }
+    id adapter = nil;
+    @try {
+        adapter = [inbox valueForKey:@"listAdapter"];
+    } @catch (__unused NSException *exception) {
+        adapter = nil;
+    }
+    if (!adapter)
+        adapter = [SPKUtils getIvarForObj:inbox name:"_listAdapter"];
+    if (!adapter)
+        adapter = [SPKUtils getIvarForObj:inbox name:"listAdapter"];
+    SEL reload = NSSelectorFromString(@"reloadDataWithCompletion:");
+    if (![adapter respondsToSelector:reload]) {
+        SPKLog(@"Messages", @"[Sparkle LocalSeen] Inbox reload skipped: adapter=%@ cannot reload", NSStringFromClass([adapter class]));
+        return;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(adapter, reload, nil);
+}
+
 // The "start/stop marking seen" row is contributed to the shared inbox long-press
 // menu rather than hooked here: several Sparkle features want rows on that same
 // menu, and a per-feature hook would leave them wrapping each other in install
@@ -586,6 +637,30 @@ static void SPKInstallDirectInboxSeenContextMenuHook(void) {
                                                        SPKNotify(kSPKNotificationDirectThreadSeenRule, notificationTitle, notificationSubtitle, @"circle_check_filled", SPKNotificationToneSuccess);
                                                    }];
         return @[ toggleAction ];
+    });
+
+    // Reads every loaded chat on this device, with no receipt sent. Only offered while
+    // Keep Seen Locally is on and at least one chat still reads as unread.
+    SPKDirectInboxMenuRegisterProvider(@"seen_mark_all_read", 20, ^NSArray<UIMenuElement *> *(SPKDirectThreadContext *context, id viewModel) {
+        (void)context;
+        (void)viewModel;
+        if (SPKDirectLocalSeenUnreadCount() == 0)
+            return nil;
+        UIImage *image = [SPKAssetUtils menuIconNamed:@"eye" pointSize:kSPKInstagramMenuIconPointSize];
+        UIAction *markAllAction = [UIAction actionWithTitle:SPKL(@"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE")
+                                                      image:image
+                                                 identifier:nil
+                                                    handler:^(__unused UIAction *action) {
+                                                        NSUInteger marked = SPKDirectLocalSeenMarkAllRead();
+                                                        if (marked > 0)
+                                                            SPKDirectInboxReloadVisibleList();
+                                                        SPKNotify(kSPKNotificationDirectThreadSeenRule,
+                                                                  SPKL(@"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE"),
+                                                                  SPKL(@"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE"),
+                                                                  @"circle_check_filled",
+                                                                  SPKNotificationToneSuccess);
+                                                    }];
+        return @[ markAllAction ];
     });
     SPKDirectInboxMenuInstallHooksIfNeeded();
 }

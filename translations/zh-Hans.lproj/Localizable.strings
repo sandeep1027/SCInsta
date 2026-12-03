@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "防止 Instagram 打开时暂停其他 App 的音乐或播客。取消视频静音后仍会像往常一样接管音频。";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "保持其他音频播放";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "此版本的 Instagram 打开时不会暂停其他音频。";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "默认点按操作为“打开菜单”的所有操作按钮所显示的图标。";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "音频下载已禁用";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "找不到音频URL";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "从分享面板中移除 Muse 目标，让其后的选项重新显示出来。";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "在分享面板中隐藏";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "隐藏动态、快拍、Reels 和探索中的赞助帖子，以及 Reels 的购物提示。";
 "GENERAL_RECOMMENDATIONS_HEADER" = "推荐";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "按界面隐藏 Meta AI 入口。";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "始终";
 "MENU_ALWAYS_ASK" = "总是询问";
 "MENU_APP_BACKGROUNDED" = "应用进入后台";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "都";
 "MENU_BOTTOM" = "下";
 "MENU_BYTES" = "字节";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "已包括的聊天";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "禁用手动标记为已查看时，仅此列表中的聊天需要眼睛按钮或自动标记已查看来标记为已查看。从打开的聊天或收件箱的长按菜单中添加群聊。";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "启用手动标记为已查看时，此列表中的聊天使用Instagram的常规已查看行为，不需要眼睛按钮。从打开的聊天或收件箱的长按菜单中添加群聊。";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "开始标记为已查看";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "要开始将 %@ 标记为已查看吗？";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "停止标记为已查看";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "长按收件箱标题以显示";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "在收件箱中长按聊天，然后选择“隐藏聊天”。";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "还没有隐藏的聊天";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "你隐藏的所有聊天。可按用户名添加，或滑动某一行取消隐藏。";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "重新隐藏聊天";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "仅在此分享面板中";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "在你分享帖子或新建消息时，将隐藏的聊天排除在 Instagram 推荐的收件人之外。搜索仍能找到它们，长按搜索框旁的群组按钮可仅在该面板中显示它们。";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "从分享面板隐藏";

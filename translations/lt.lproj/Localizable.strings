@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Neleidžia Instagram atsidarant pristabdyti muzikos ar tinklalaidžių iš kitų programų. Įjungus vaizdo įrašo garsą, jis kaip įprasta perima garsą.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "Leisti kitam garsui groti toliau";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Ši Instagram versija atsidarydama nepristabdo kito garso.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "Glifas, rodomas ant kiekvieno veiksmo mygtuko, kurio numatytasis palietimo veiksmas yra meniu atidarymas.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "Garso atsisiuntimai išjungti";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "Nepavyko rasti garso URL";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "Pašalina Muse paskirtį iš bendrinimo lapo, kad po jos esančios parinktys vėl būtų matomos.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "Slėpti bendrinimo lape";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "Slėpia remiamus įrašus sraute, Stories, Reels ir naršyme, taip pat Reels apsipirkimo raginimus.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "Rekomendacijos";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Slėpia Meta AI įėjimo taškus kiekviename paviršiuje atskirai.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "Visada";
 "MENU_ALWAYS_ASK" = "Visada klausti";
 "MENU_APP_BACKGROUNDED" = "Programa paslėpta";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "Abu";
 "MENU_BOTTOM" = "Apačioje";
 "MENU_BYTES" = "Baitai";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "Įtraukti pokalbiai";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "Kai rankinis žymėjimas kaip skaityto yra išjungtas, tik šiame sąraše esantiems pokalbiams reikia akies mygtuko arba automatinių žymėjimo veiksmų. Grupės pokalbius pridėkite iš atviro pokalbio arba gautųjų ilgo paspaudimo meniu.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "Kai rankinis žymėjimas kaip skaityto yra įjungtas, šiame sąraše esantys pokalbiai naudoja įprastą Instagram skaitymo veikimą ir akies mygtuko nereikia. Grupės pokalbius pridėkite iš atviro pokalbio arba gautųjų ilgo paspaudimo meniu.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "Pradėti žymėti kaip skaitytą";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "Ar norite pradėti žymėti %@ kaip skaitytą?";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "Nustoti žymėti kaip skaitytą";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "Laikykite gautųjų pavadinimą, kad atskleistumėte";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "Ilgai paspauskite pokalbį gautuosiuose ir pasirinkite Slėpti pokalbį.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "Paslėptų pokalbių dar nėra";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "Visi jūsų paslėpti pokalbiai. Pridėkite pagal naudotojo vardą arba braukite eilutę, kad nebeslėptumėte.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "Vėl slėpti";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "Tik šioje bendrinimo kortelėje";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "Nerodo paslėptų pokalbių tarp gavėjų, kuriuos Instagram siūlo bendrinant įrašą ar pradedant naują pranešimą. Paieška juos vis tiek randa, o laikant grupės mygtuką šalia paieškos lauko jie rodomi tik toje kortelėje.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "Slėpti bendrinimo kortelėje";

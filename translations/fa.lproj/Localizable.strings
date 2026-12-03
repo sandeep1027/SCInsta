@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "از توقف موسیقی یا پادکست برنامه‌های دیگر هنگام باز شدن Instagram جلوگیری می‌کند. روشن کردن صدای یک ویدیو همچنان مثل همیشه کنترل صدا را در دست می‌گیرد.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "ادامه پخش صدای دیگر";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "این نسخه از Instagram هنگام باز شدن صدای دیگر را متوقف نمی‌کند.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "نمادی که روی هر دکمه عملیاتی که کنش پیش‌فرض ضربه‌اش «باز کردن منو» است نمایش داده می‌شود.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "دانلود فایل صوتی غیرفعال است";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "آدرس فایل صوتی پیدا نشد";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "مقصد Muse را از برگه اشتراک‌گذاری حذف می‌کند تا گزینه‌های بعدی دوباره دیده شوند.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "پنهان کردن در برگه اشتراک‌گذاری";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "پست‌های اسپانسری را در فید، استوری‌ها، ریلز و اکسپلور، همراه با پیشنهادهای خرید در ریلز، پنهان کنید.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "پیشنهادها";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "نقاط ورود هوش مصنوعی متا را، بخش به بخش، پنهان کنید.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "همیشه";
 "MENU_ALWAYS_ASK" = "همیشه بپرس";
 "MENU_APP_BACKGROUNDED" = "رفتن اپ به پس‌زمینه";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "هر دو";
 "MENU_BOTTOM" = "پایین";
 "MENU_BYTES" = "بایت";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "چت‌های شامل";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "وقتی «علامت‌گذاری دستی به‌عنوان دیده‌شده» غیرفعال باشد، فقط چت‌های این فهرست برای علامت‌گذاری به‌عنوان دیده‌شده به دکمهٔ چشم یا محرک‌های خودکار دیده‌شدن نیاز دارند. چت‌های گروهی را از چت باز یا منوی فشار طولانی صندوق ورودی اضافه کنید.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "وقتی «علامت‌گذاری دستی به‌عنوان دیده‌شده» فعال باشد، چت‌های این فهرست از رفتار عادی «دیده‌شدن» اینستاگرام استفاده می‌کنند و به دکمهٔ چشم نیاز ندارند. چت‌های گروهی را از چت باز یا منوی فشار طولانی صندوق ورودی اضافه کنید.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "شروع علامت‌گذاری به‌عنوان دیده‌شده";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "آیا می‌خواهید علامت‌گذاری %@ به‌عنوان دیده‌شده را شروع کنید؟";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "توقف علامت‌گذاری به‌عنوان دیده‌شده";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "برای آشکارسازی عنوان صندوق ورودی را نگه دارید";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "روی چتی در صندوق ورودی خود فشار طولانی دهید و پنهان کردن چت را انتخاب کنید.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "هنوز چت پنهانی وجود ندارد";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "هر چتی که پنهان کرده‌اید. با نام کاربری یکی اضافه کنید یا برای آشکارکردن یک ردیف را بکشید.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "دوباره پنهان کن";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "فقط در این صفحه اشتراک‌گذاری";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "چت‌های پنهان را از گیرندگانی که اینستاگرام هنگام اشتراک‌گذاری پست یا شروع پیام جدید پیشنهاد می‌دهد کنار می‌گذارد. جستجو همچنان آن‌ها را پیدا می‌کند، و نگه‌داشتن دکمه گروه کنار فیلد جستجو فقط برای آن صفحه نمایششان می‌دهد.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "پنهان کردن از صفحه اشتراک‌گذاری";

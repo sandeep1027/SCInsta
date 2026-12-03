@@ -260,6 +260,60 @@ void SPKDirectLocalSeenNoteThreadViewed(NSString *threadId) {
     SPKDirectLocalSeenRecord(accountPK, threadId, date);
 }
 
+// The chats of this account that Instagram has loaded this session, still read as
+// unread, and that this feature covers. Threads are only known once an inbox row or
+// a conversation has asked for their metadata, so a chat Instagram never loaded is
+// not in here.
+static NSArray<SPKDirectLocalSeenTag *> *SPKDirectLocalSeenUnreadTags(void) {
+    if (!SPKDirectLocalSeenEnabled() || !SPKDirectLocalSeenThreads)
+        return @[];
+    NSString *accountPK = [SPKUtils currentUserPK];
+    if (accountPK.length == 0)
+        return @[];
+    NSString *prefix = [accountPK stringByAppendingString:@"|"];
+
+    NSMutableArray *threads = [NSMutableArray array];
+    [SPKDirectLocalSeenThreadsLock lock];
+    for (NSString *key in SPKDirectLocalSeenThreads) {
+        if (![key hasPrefix:prefix])
+            continue;
+        id thread = [SPKDirectLocalSeenThreads objectForKey:key];
+        if (thread)
+            [threads addObject:thread];
+    }
+    [SPKDirectLocalSeenThreadsLock unlock];
+
+    NSMutableArray<SPKDirectLocalSeenTag *> *tags = [NSMutableArray array];
+    SEL unreadSelector = NSSelectorFromString(@"isUnread");
+    for (id thread in threads) {
+        BOOL unread = NO;
+        @try {
+            // Goes through the hook above, so a chat already read here is not counted.
+            unread = [thread respondsToSelector:unreadSelector] && ((BOOL (*)(id, SEL))objc_msgSend)(thread, unreadSelector);
+        } @catch (__unused id exception) {
+        }
+        if (!unread)
+            continue;
+        SPKDirectLocalSeenTag *tag = SPKDirectLocalSeenTagThread(thread);
+        if (!tag || !SPKDirectLocalSeenAppliesToThreadId(tag.threadId) || !SPKDirectLocalSeenReadUpTo(tag))
+            continue;
+        [tags addObject:tag];
+    }
+    return tags;
+}
+
+NSUInteger SPKDirectLocalSeenUnreadCount(void) {
+    return SPKDirectLocalSeenUnreadTags().count;
+}
+
+NSUInteger SPKDirectLocalSeenMarkAllRead(void) {
+    NSArray<SPKDirectLocalSeenTag *> *tags = SPKDirectLocalSeenUnreadTags();
+    for (SPKDirectLocalSeenTag *tag in tags)
+        SPKDirectLocalSeenRecord(tag.accountPK, tag.threadId, SPKDirectLocalSeenReadUpTo(tag));
+    SPKLog(@"Messages", @"[Sparkle LocalSeen] Marked all read on this device chats=%lu", (unsigned long)tags.count);
+    return tags.count;
+}
+
 void SPKDirectLocalSeenWillSendReceipt(NSString *threadId) {
     SPKDirectLocalSeenSuspend(threadId);
 }

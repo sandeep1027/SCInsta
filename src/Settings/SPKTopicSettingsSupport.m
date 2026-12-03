@@ -328,6 +328,15 @@ UIMenu *SPKHiddenChatsRevealResetMenu(void) {
     ]];
 }
 
+UIMenu *SPKAppLockDelayMenu(void) {
+    return [UIMenu menuWithChildren:@[
+        SPKMenuCommand(SPKL(@"MENU_APP_LOCK_IMMEDIATELY"), nil, nil, @"general_app_lock_delay", @"0", NO),
+        SPKMenuCommand(SPKL(@"MENU_APP_LOCK_AFTER_1_MINUTE"), nil, nil, @"general_app_lock_delay", @"60", NO),
+        SPKMenuCommand(SPKL(@"MENU_APP_LOCK_AFTER_5_MINUTES"), nil, nil, @"general_app_lock_delay", @"300", NO),
+        SPKMenuCommand(SPKL(@"MENU_APP_LOCK_AFTER_15_MINUTES"), nil, nil, @"general_app_lock_delay", @"900", NO)
+    ]];
+}
+
 UIMenu *SPKLastActiveFormatMenu(void) {
     return [UIMenu menuWithChildren:@[
         SPKMenuCommand(SPKL(@"MENU_OFF"), nil, nil, @"msgs_last_active_format", @"off", NO),

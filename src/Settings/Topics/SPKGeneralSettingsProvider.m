@@ -9,6 +9,7 @@
 #import "../../Shared/ActionButton/ActionButtonCore.h"
 #import "../../Shared/MediaPreview/SPKFullScreenImageViewController.h"
 #import "../../Utils.h"
+#import "../../Features/General/AppPrivacy.h"
 #import "../../Features/General/HideMuse.h"
 #import "../../Features/General/KeepOtherAudioPlaying.h"
 #import "../SPKActionSectionIconPickerViewController.h"
@@ -17,6 +18,34 @@
 #import "../SPKPreferenceAvailability.h"
 #import "../SPKSettingsInfoSheetViewController.h"
 #import "../SPKTopicSettingsSupport.h"
+
+// App Switcher Privacy and Lock Instagram. The lock rows are disabled while the
+// device has no passcode: there would be nothing to unlock with.
+static NSArray<SPKSetting *> *SPKGeneralPrivacyRows(void) {
+    SPKSetting *appSwitcher = SPKSettingWithHelp([SPKSetting switchCellWithTitle:SPKL(@"GENERAL_PRIVACY_APP_SWITCHER_TITLE")
+                                                                            icon:SPKSettingsIcon(@"eye_off")
+                                                                     defaultsKey:@"general_privacy_app_switcher"],
+                                                 SPKL(@"GENERAL_PRIVACY_APP_SWITCHER_HELP"));
+
+    SPKSetting *appLock = SPKSettingWithHelp([SPKSetting switchCellWithTitle:SPKL(@"GENERAL_PRIVACY_APP_LOCK_TITLE")
+                                                                        icon:SPKSettingsIcon(@"lock")
+                                                                 defaultsKey:@"general_app_lock"],
+                                             SPKL(@"GENERAL_PRIVACY_APP_LOCK_HELP"));
+    appLock.enabledProvider = ^BOOL {
+        return SPKAppLockIsAvailable();
+    };
+
+    SPKSetting *appLockDelay = SPKSettingWithHelp(SPKSettingApplySelectedMenuIcon([SPKSetting menuCellWithTitle:SPKL(@"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE")
+                                                                                                           icon:SPKSettingsIcon(@"clock")
+                                                                                                           menu:SPKAppLockDelayMenu()],
+                                                                                  SPKSettingsIcon(@"clock")),
+                                                  SPKL(@"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP"));
+    appLockDelay.enabledProvider = ^BOOL {
+        return SPKAppLockIsAvailable() && [SPKUtils getBoolPref:@"general_app_lock"];
+    };
+
+    return @[ appSwitcher, appLock, appLockDelay ];
+}
 
 // Media Preview & Menu rows. Built rather than declared inline because the Live Text
 // and Picture in Picture toggles are omitted outright where the system can't honor
@@ -234,6 +263,7 @@ static SPKSetting *SPKPerAccountSharedEntry(NSString *title, UIImage *icon, NSSt
                                 SPKL(@"GENERAL_BROWSER_LINKS_HELP")),
         ],
                         nil),
+        SPKTopicSection(SPKL(@"GENERAL_PRIVACY_HEADER"), SPKGeneralPrivacyRows(), nil),
         SPKTopicSection(SPKL(@"GENERAL_SHARING_HEADER"), @[
             SPKSettingWithHelp([SPKSetting switchCellWithTitle:SPKL(@"GENERAL_SHARING_HIDE_CREATE_GROUP_BUTTON_TITLE")
                                                           icon:SPKSettingsIcon(@"group")

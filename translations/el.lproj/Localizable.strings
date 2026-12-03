@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Αποτρέπει το Instagram από το να θέτει σε παύση μουσική ή podcast από άλλες εφαρμογές όταν ανοίγει. Η κατάργηση της σίγασης ενός βίντεο εξακολουθεί να αναλαμβάνει τον ήχο όπως συνήθως.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "Συνέχιση άλλου ήχου";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Αυτή η έκδοση του Instagram δεν θέτει σε παύση άλλον ήχο όταν ανοίγει.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "Το σύμβολο που εμφανίζεται σε κάθε κουμπί ενέργειας του οποίου η προεπιλεγμένη ενέργεια είναι Άνοιγμα μενού.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "Οι λήψεις ήχου είναι απενεργοποιημένες";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "Δεν ήταν δυνατό να βρεθεί το URL ήχου";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "Αφαιρεί τον προορισμό Muse από το φύλλο κοινοποίησης, ώστε οι επόμενες επιλογές να εμφανίζονται ξανά.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "Απόκρυψη στο φύλλο κοινοποίησης";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "Κρύψε τις χορηγούμενες δημοσιεύσεις στη ροή, τις ιστορίες, τα reels και την Εξερεύνηση, μαζί με τις προτροπές αγορών στα reels.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "Προτάσεις";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Κρύψε τα σημεία εισόδου του Meta AI, ενότητα προς ενότητα.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "Πάντα";
 "MENU_ALWAYS_ASK" = "Πάντα Ρώτηση";
 "MENU_APP_BACKGROUNDED" = "Εφαρμογή στο παρασκήνιο";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "Και Τα Δύο";
 "MENU_BOTTOM" = "Κάτω";
 "MENU_BYTES" = "Bytes";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "Συμπεριλαμβανόμενες συνομιλίες";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "Όταν η Χειροκίνητη Σήμανση ως Δεδομένο είναι απενεργοποιημένη, μόνο οι συνομιλίες σε αυτόν τον κατάλογο απαιτούν το κουμπί του ματιού ή αυτόματες ενεργοποιήσεις για να σημειωθούν ως δεδομένο. Προσθέστε ομαδικές συνομιλίες από το παράθυρο ανοιχτής συνομιλίας ή το μενού μεγάλου πατήματος του Inbox.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "Όταν η Χειροκίνητη Σήμανση ως Δεδομένο είναι ενεργοποιημένη, οι συνομιλίες σε αυτόν τον κατάλογο χρησιμοποιούν τη φυσιολογική συμπεριφορά δεδομένου του Instagram και δεν χρειάζονται το κουμπί του ματιού. Προσθέστε ομαδικές συνομιλίες από το παράθυρο ανοιχτής συνομιλίας ή το μενού μεγάλου πατήματος του Inbox.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "Έναρξη Σήμανσης ως Διαβάστηκαν";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "Θέλετε να ξεκινήσετε τη σήμανση %@ ως προβεβλημένη;";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "Διακοπή Σήμανσης ως Διαβάστηκαν";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "Κράτα πατημένο τον τίτλο των εισερχομένων για εμφάνιση";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "Κράτα πατημένη μια συνομιλία στα εισερχόμενα και διάλεξε Απόκρυψη συνομιλίας.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "Δεν υπάρχουν ακόμη κρυφές συνομιλίες";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "Κάθε συνομιλία που έχετε κρύψει. Προσθέστε μία με το όνομα χρήστη ή σύρετε μια γραμμή για να την εμφανίσετε ξανά.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "Απόκρυψη ξανά";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "Μόνο σε αυτό το φύλλο κοινοποίησης";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "Κρατά τις κρυφές συνομιλίες εκτός των παραληπτών που προτείνει το Instagram όταν κοινοποιείς μια ανάρτηση ή ξεκινάς νέο μήνυμα. Η αναζήτηση τις βρίσκει ακόμη, και το παρατεταμένο πάτημα του κουμπιού ομάδας δίπλα στο πεδίο αναζήτησης τις εμφανίζει μόνο σε αυτό το φύλλο.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "Απόκρυψη από το φύλλο κοινοποίησης";

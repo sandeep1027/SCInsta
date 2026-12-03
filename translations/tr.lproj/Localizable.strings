@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Instagram açılırken diğer uygulamalardaki müzik veya podcast'lerin duraklatılmasını engeller. Bir videonun sesini açmak, sesi her zamanki gibi devralmaya devam eder.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "Diğer Ses Çalmaya Devam Etsin";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Instagram'ın bu sürümü açılırken diğer sesleri duraklatmaz.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "Varsayılan dokunma işlemi Menüyü Aç olan her işlem düğmesinde gösterilen simge.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "Ses indirilmesi devre dışı";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "Ses URL'si bulunamadı";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "Muse hedefini paylaşım sayfasından kaldırır, böylece ondan sonraki seçenekler yeniden görünür.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "Paylaşım Sayfasında Gizle";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "Akıştaki, hikayelerdeki, reels'lerdeki ve Keşfet'teki sponsorlu gönderileri, reels alışveriş istemleriyle birlikte gizle.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "Öneriler";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Meta AI giriş noktalarını bölüm bölüm gizle.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "Her Zaman";
 "MENU_ALWAYS_ASK" = "Her Zaman Sor";
 "MENU_APP_BACKGROUNDED" = "Uygulama arka planda";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "Her İkisi";
 "MENU_BOTTOM" = "Alt";
 "MENU_BYTES" = "Bayt";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "Dahil Edilen Sohbetler";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "Manuel Olarak Görüldü İşaretle devre dışı bırakıldığında, yalnızca bu listedeki sohbetlerin görüldü işaretlenmesi için göz düğmesine veya otomatik görülme tetikleyicilerine ihtiyacı vardır. Açık sohbet veya gelen kutusu uzun basış menüsünden grup sohbetleri ekleyin.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "Manuel Olarak Görüldü İşaretle etkinleştirildiğinde, bu listedeki sohbetler Instagram'ın normal görülme davranışını kullanır ve göz düğmesine ihtiyaç duymaz. Açık sohbet veya gelen kutusu uzun basış menüsünden grup sohbetleri ekleyin.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "Görüldü Olarak İşaretlemeye Başla";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "%@ öğesini görüldü olarak işaretlemeye başlamak istiyor musun?";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "Görüldü Olarak İşaretlemeyi Durdur";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "Göstermek için gelen kutusu başlığını basılı tut";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "Gelen kutundaki bir sohbete uzun bas ve Sohbeti gizle'yi seç.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "Henüz gizli sohbet yok";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "Gizlediğin tüm sohbetler. Kullanıcı adıyla sohbet ekle ya da bir satırı kaydırarak yeniden göster.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "Sohbetleri yeniden gizle";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "Yalnızca bu paylaşım sayfasında";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "Bir gönderiyi paylaşırken veya yeni bir mesaj başlatırken Instagram'ın önerdiği alıcılar arasında gizli sohbetleri göstermez. Arama onları yine bulur ve arama alanının yanındaki grup düğmesini basılı tutmak onları yalnızca o sayfada gösterir.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "Paylaşım sayfasından gizle";

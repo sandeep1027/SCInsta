@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Impedisce a Instagram di mettere in pausa musica o podcast di altre app all’apertura. Riattivare l’audio di un video prende comunque il controllo dell’audio come al solito.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "Mantieni l’altro audio in riproduzione";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Questa versione di Instagram non mette in pausa l’altro audio all’apertura.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "Il simbolo mostrato su ogni pulsante azione la cui azione predefinita è Apri menu.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "Download audio disabilitati";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "Impossibile trovare l'URL dell'audio";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "Rimuove la destinazione Muse dal foglio di condivisione, così le opzioni successive tornano visibili.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "Nascondi nel foglio di condivisione";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "Nascondi i post sponsorizzati in feed, storie, reel ed Esplora, insieme agli inviti allo shopping nei reel.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "Consigli";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Nascondi i punti di accesso a Meta AI, sezione per sezione.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "Sempre";
 "MENU_ALWAYS_ASK" = "Chiedi sempre";
 "MENU_APP_BACKGROUNDED" = "App in background";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "Entrambi";
 "MENU_BOTTOM" = "Basso";
 "MENU_BYTES" = "Byte";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "Chat incluse";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "Quando Contrassegna come visualizzato manualmente è disabilitato, solo le chat in questo elenco richiedono il pulsante occhio o i trigger di visualizzazione automatica per contrassegnare come visualizzato. Aggiungi chat di gruppo dal menu chat aperta o pressione lunga sulla inbox.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "Quando Contrassegna come visualizzato manualmente è abilitato, le chat in questo elenco usano il comportamento di visualizzazione normale di Instagram e non hanno bisogno del pulsante occhio. Aggiungi chat di gruppo dal menu chat aperta o pressione lunga sulla inbox.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "Inizia a contrassegnare come visualizzato";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "Vuoi iniziare a contrassegnare %@ come visualizzato?";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "Interrompi il contrassegno come visualizzato";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "Tieni premuto il titolo della posta per mostrarle";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "Tieni premuta una chat nella posta e scegli Nascondi chat.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "Ancora nessuna chat nascosta";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "Tutte le chat che hai nascosto. Aggiungine una tramite nome utente o scorri una riga per mostrarla di nuovo.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "Nascondi di nuovo";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "Solo in questo foglio di condivisione";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "Tiene le chat nascoste fuori dai destinatari che Instagram suggerisce quando condividi un post o inizi un nuovo messaggio. La ricerca le trova comunque, e tenere premuto il pulsante del gruppo accanto al campo di ricerca le mostra solo in quel foglio.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "Nascondi dal foglio di condivisione";

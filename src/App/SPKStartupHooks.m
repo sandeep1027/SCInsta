@@ -6,6 +6,7 @@
 #import "SPKHookBisect.h"
 #import "SPKStabilityGuard.h"
 #import "../Features/Tools/SPKNetworkInterceptor.h"
+#import "../Features/General/AppPrivacy.h"
 
 FOUNDATION_EXPORT void SPKInstallLiquidGlassHooksIfEnabled(void);
 FOUNDATION_EXPORT void SPKInstallNativeTabBarHooksIfEnabled(void);
@@ -179,6 +180,10 @@ static void SPKInstallEssentialAccessHooks(void) {
     } while (0)
 
 void SPKInstallLaunchCriticalHooks(void) {
+    // The privacy cover and the app lock hook nothing in Instagram, so they run in
+    // every mode, safe startup and Disable All included. A lock that safe mode could
+    // switch off after a crash would not be one.
+    SPKInstallAppPrivacyHooksIfNeeded();
     if (SPKShouldSuppressFeatureHooks()) {
         SPKInstallEssentialAccessHooks();
         return;

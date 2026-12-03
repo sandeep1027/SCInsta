@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Mencegah Instagram menjeda musik atau podcast dari aplikasi lain saat dibuka. Membunyikan video tetap mengambil alih audio seperti biasa.";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "Biarkan Audio Lain Tetap Diputar";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Versi Instagram ini tidak menjeda audio lain saat dibuka.";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "Simbol yang ditampilkan pada setiap tombol aksi yang tindakan ketuk default-nya adalah Buka Menu.";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "Unduhan audio dinonaktifkan";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "URL audio tidak ditemukan";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "Menghapus tujuan Muse dari lembar bagikan, sehingga opsi setelahnya kembali terlihat.";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "Sembunyikan di Lembar Bagikan";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "Sembunyikan postingan bersponsor di feed, story, reels, dan Explore, beserta ajakan belanja reels.";
 "GENERAL_RECOMMENDATIONS_HEADER" = "Rekomendasi";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Sembunyikan titik akses Meta AI, di setiap tampilan.";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "Selalu";
 "MENU_ALWAYS_ASK" = "Selalu Tanya";
 "MENU_APP_BACKGROUNDED" = "Aplikasi ke Latar Belakang";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "Keduanya";
 "MENU_BOTTOM" = "Bawah";
 "MENU_BYTES" = "Byte";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "Obrolan Termasuk";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "Saat Tandai Dilihat Manual dinonaktifkan, hanya obrolan dalam daftar ini yang memerlukan tombol mata atau pemicu dilihat otomatis untuk menandai dilihat. Tambahkan obrolan grup dari obrolan yang terbuka atau menu tekan lama di kotak masuk.";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "Saat Tandai Dilihat Manual diaktifkan, obrolan dalam daftar ini menggunakan perilaku dilihat normal Instagram dan tidak memerlukan tombol mata. Tambahkan obrolan grup dari obrolan yang terbuka atau menu tekan lama di kotak masuk.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "Mulai Menandai sebagai Dilihat";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "Apakah Anda ingin mulai menandai %@ sebagai dilihat?";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "Hentikan Menandai sebagai Dilihat";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "Tahan judul kotak masuk untuk menampilkan";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "Tekan lama sebuah obrolan di kotak masukmu lalu pilih Sembunyikan Obrolan.";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "Belum ada obrolan tersembunyi";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "Setiap obrolan yang kamu sembunyikan. Tambahkan satu dengan nama pengguna, atau geser sebuah baris untuk menampilkannya kembali.";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "Sembunyikan Lagi";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "Hanya di lembar bagikan ini";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "Menjaga obrolan tersembunyi tidak muncul di daftar penerima yang disarankan Instagram saat kamu membagikan postingan atau memulai pesan baru. Pencarian tetap dapat menemukannya, dan menahan tombol grup di sebelah kolom pencarian menampilkannya untuk lembar itu saja.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "Sembunyikan dari Lembar Bagikan";

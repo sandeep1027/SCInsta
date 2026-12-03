@@ -183,6 +183,22 @@ static NSArray *SPKHiddenChatsSettingsSections(void) {
         return [SPKUtils getBoolPref:@"msgs_hidden_chats"];
     };
 
+    SPKSetting *hiddenChatsInboxSearch = [SPKSetting switchCellWithTitle:SPKL(@"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE")
+                                                                    icon:SPKSettingsIcon(@"search")
+                                                             defaultsKey:@"msgs_hidden_chats_hide_in_inbox_search"];
+    hiddenChatsInboxSearch.helpText = SPKL(@"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP");
+    hiddenChatsInboxSearch.enabledProvider = ^BOOL {
+        return [SPKUtils getBoolPref:@"msgs_hidden_chats"];
+    };
+
+    SPKSetting *hiddenChatsShakeToHide = [SPKSetting switchCellWithTitle:SPKL(@"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE")
+                                                                    icon:SPKSettingsIcon(@"eye")
+                                                             defaultsKey:@"msgs_hidden_chats_shake_to_hide"];
+    hiddenChatsShakeToHide.helpText = SPKL(@"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP");
+    hiddenChatsShakeToHide.enabledProvider = ^BOOL {
+        return [SPKUtils getBoolPref:@"msgs_hidden_chats"];
+    };
+
     SPKSetting *hiddenChatsList = [SPKSetting navigationCellWithTitle:SPKL(@"MESSAGES_HIDDEN_CHATS_LIST_TITLE")
                                                              subtitle:@""
                                                                  icon:SPKSettingsIcon(@"users")
@@ -215,11 +231,13 @@ static NSArray *SPKHiddenChatsSettingsSections(void) {
                         nil),
         SPKTopicSection(SPKL(@"MESSAGES_HIDDEN_CHATS_BEHAVIOR_HEADER"), @[
             hiddenChatsRevealReset,
+            hiddenChatsShakeToHide,
             hiddenChatsInboxLongPress,
             hiddenChatsRevealShortcut,
             hiddenChatsMuteNotifications,
             hiddenChatsExcludeBadge,
             hiddenChatsShareSheet,
+            hiddenChatsInboxSearch,
             hiddenChatsExploreSearch,
         ],
                         SPKL(@"MESSAGES_HIDDEN_CHATS_BEHAVIOR_FOOTER")),

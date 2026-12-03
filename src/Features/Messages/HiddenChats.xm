@@ -285,6 +285,41 @@ static void SPKHiddenChatsToggleReveal(void) {
     });
 }
 
+#pragma mark - Shake to hide again
+
+/// Ends a reveal, and only ends it: like the rest of the concealing paths this never
+/// asks for authentication, so locking the list back up is always possible.
+static void SPKHiddenChatsConcealOnShake(void) {
+    if (!SPKDirectHiddenChatsEnabled() || ![SPKUtils getBoolPref:@"msgs_hidden_chats_shake_to_hide"])
+        return;
+    if (!SPKDirectHiddenChatsRevealed())
+        return;
+    SPKDirectSetHiddenChatsRevealed(NO);
+    SPKLog(@"Messages", @"[Sparkle HiddenChats] Hidden again by shake");
+    SPKNotify(kSPKNotificationDirectHiddenChat,
+              SPKL(@"MESSAGES_HIDDEN_CHATS_CONCEALED_TITLE"),
+              nil,
+              @"eye_off",
+              SPKNotificationToneInfo);
+}
+
+%group SPKHiddenChatsShakeHooks
+
+// A shake reaches the window when nothing in front of it handles the motion, which
+// is the normal case on the inbox. UIWindow inherits this from UIResponder, so the
+// hook adds an override that calls straight through.
+%hook UIWindow
+
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    %orig;
+    if (motion == UIEventSubtypeMotionShake)
+        SPKHiddenChatsConcealOnShake();
+}
+
+%end
+
+%end
+
 #pragma mark - Reveal gesture: Messages heading in the inbox
 
 // FLEX on IG 447: the heading is IGDirectInboxHeaderCell.IGDirectInboxHeaderCell
@@ -693,6 +728,11 @@ static BOOL SPKHiddenChatsShareSheetFilterEnabled(void) {
     return SPKDirectHiddenChatsEnabled() && [SPKUtils getBoolPref:@"msgs_hidden_chats_hide_in_share_sheet"];
 }
 
+/// Inbox search, the recents list and typed queries alike.
+static BOOL SPKHiddenChatsInboxSearchFilterEnabled(void) {
+    return SPKDirectHiddenChatsEnabled() && [SPKUtils getBoolPref:@"msgs_hidden_chats_hide_in_inbox_search"];
+}
+
 static BOOL SPKHiddenChatsIsRecipientListController(UIViewController *controller) {
     if (!controller)
         return NO;
@@ -1081,7 +1121,7 @@ static NSArray *SPKHiddenChatsFilterInboxSearchObjects(id dataSource, NSArray *o
     (void)dataSource;
     if (![objects isKindOfClass:[NSArray class]] || objects.count == 0)
         return objects;
-    if (!SPKDirectHiddenChatsEnabled() || SPKHiddenChatsShareRevealed || !SPKDirectHiddenChatsShouldFilterInbox())
+    if (!SPKHiddenChatsInboxSearchFilterEnabled() || SPKHiddenChatsShareRevealed || !SPKDirectHiddenChatsShouldFilterInbox())
         return objects;
     if (SPKDirectHiddenChatCount() == 0)
         return objects;
@@ -1155,7 +1195,7 @@ static const void *kSPKHiddenChatsRecipientSectionHiddenKey = &kSPKHiddenChatsRe
     if (SPKHiddenChatsControllerIsShareRecipientList(host))
         hide = SPKHiddenChatsShareSheetFilterEnabled() && SPKHiddenChatsShouldHideRecipientSearchObject(object);
     else if (SPKHiddenChatsControllerIsInboxSearch(host))
-        hide = SPKHiddenChatsShouldHideRecipientSearchObject(object);
+        hide = SPKHiddenChatsInboxSearchFilterEnabled() && SPKHiddenChatsShouldHideRecipientSearchObject(object);
     objc_setAssociatedObject(self, kSPKHiddenChatsRecipientSectionHiddenKey, @(hide), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
@@ -1512,6 +1552,7 @@ extern "C" void SPKInstallHiddenChatsHooksIfEnabled(void) {
             %init(SPKHiddenChatsRecipientPickerHooks);
         %init(SPKHiddenChatsNotificationHooks);
         %init(SPKHiddenChatsBadgeHooks);
+        %init(SPKHiddenChatsShakeHooks);
 
         [[NSNotificationCenter defaultCenter] addObserverForName:SPKDirectHiddenChatsDidChangeNotification
                                                           object:nil

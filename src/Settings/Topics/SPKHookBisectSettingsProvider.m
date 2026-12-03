@@ -7,6 +7,7 @@
 
 #import "../../App/SPKHookBisect.h"
 #import "../../App/SPKPerfMeter.h"
+#import "SPKDevMobileConfigProbeSettings.h"
 #import "../../Utils.h"
 #import "../SPKSettingsViewController.h"
 #import "../SPKTopicSettingsSupport.h"
@@ -256,6 +257,7 @@ static NSArray<SPKSetting *> *SPKPerfMeterRows(void) {
                                                     }];
 
     NSMutableArray *sections = [NSMutableArray array];
+    [sections addObject:SPKDevMobileConfigProbeSection()];
     [sections addObject:SPKTopicSection(SPKL(@"HOOKBISECT_MEASUREMENT_HEADER"),
                                         SPKPerfMeterRows(),
                                         SPKL(@"SETTINGS_HOOK_BISECT_MEASURES_LONG_MAIN_THREAD_BLOCKED_WHAT_LAGGY_ACTUALLY_COUNTS_TEXT"))];

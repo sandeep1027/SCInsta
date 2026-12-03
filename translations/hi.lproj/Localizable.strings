@@ -948,6 +948,9 @@
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_HELP" = "Instagram खुलने पर अन्य ऐप्स के संगीत या पॉडकास्ट को रोकने से बचाता है। किसी वीडियो को अनम्यूट करने पर ऑडियो पहले की तरह उसी पर चला जाता है।";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_TITLE" = "अन्य ऑडियो चलता रहने दें";
 "GENERAL_APP_KEEP_OTHER_AUDIO_PLAYING_UNAVAILABLE_HELP" = "Instagram का यह संस्करण खुलने पर अन्य ऑडियो को नहीं रोकता।";
+"GENERAL_APP_LOCK_LOCKED_TITLE" = "Instagram is locked";
+"GENERAL_APP_LOCK_UNLOCK_BUTTON" = "Unlock";
+"GENERAL_APP_LOCK_UNLOCK_REASON" = "Unlock Instagram";
 "GENERAL_APP_OPEN_MENU_ICON_HELP" = "हर उस एक्शन बटन पर दिखने वाला चिह्न जिसकी डिफ़ॉल्ट टैप क्रिया मेन्यू खोलें है।";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_AUDIO_DOWNLOADS_DISABLED_TEXT" = "ऑडियो डाउनलोड अक्षम";
 "GENERAL_AUDIO_PAGE_DOWNLOAD_COULD_NOT_FIND_AUDIO_URL_TEXT" = "ऑडियो URL नहीं मिल सका";
@@ -1008,6 +1011,13 @@
 "GENERAL_MUSE_HIDE_SHARE_SHEET_HELP" = "शेयर शीट से Muse गंतव्य हटाता है, ताकि उसके बाद के विकल्प फिर से दिखाई दें।";
 "GENERAL_MUSE_HIDE_SHARE_SHEET_TITLE" = "शेयर शीट में छिपाएँ";
 "GENERAL_MUSE_TITLE" = "Muse";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_HELP" = "How long Instagram can stay in the background before it locks again. A fresh launch always locks.";
+"GENERAL_PRIVACY_APP_LOCK_DELAY_TITLE" = "Lock After";
+"GENERAL_PRIVACY_APP_LOCK_HELP" = "Asks for Face ID, Touch ID or your device passcode when Instagram opens and when you come back to it. Needs a passcode set on this device.";
+"GENERAL_PRIVACY_APP_LOCK_TITLE" = "Lock Instagram";
+"GENERAL_PRIVACY_APP_SWITCHER_HELP" = "Covers Instagram with a blank screen while it is not the active app, so the app switcher does not show your chats.";
+"GENERAL_PRIVACY_APP_SWITCHER_TITLE" = "App Switcher Privacy";
+"GENERAL_PRIVACY_HEADER" = "Privacy";
 "GENERAL_RECOMMENDATIONS_ADS_HELP" = "फीड, स्टोरी, Reels और Explore में प्रायोजित पोस्ट छिपाएं, साथ ही Reels के शॉपिंग प्रॉम्प्ट भी।";
 "GENERAL_RECOMMENDATIONS_HEADER" = "सिफारिशें";
 "GENERAL_RECOMMENDATIONS_META_AI_HELP" = "Meta AI के प्रवेश बिंदु हर सतह पर छिपाएं।";
@@ -1497,6 +1507,10 @@
 "MENU_ALWAYS" = "हमेशा";
 "MENU_ALWAYS_ASK" = "हमेशा पूछें";
 "MENU_APP_BACKGROUNDED" = "ऐप बैकग्राउंड में जाने पर";
+"MENU_APP_LOCK_AFTER_15_MINUTES" = "After 15 Minutes";
+"MENU_APP_LOCK_AFTER_1_MINUTE" = "After 1 Minute";
+"MENU_APP_LOCK_AFTER_5_MINUTES" = "After 5 Minutes";
+"MENU_APP_LOCK_IMMEDIATELY" = "Immediately";
 "MENU_BOTH" = "दोनों";
 "MENU_BOTTOM" = "नीचे";
 "MENU_BYTES" = "बाइट्स";
@@ -1772,6 +1786,9 @@
 "MESSAGES_DIRECT_SEEN_CONTEXT_INCLUDED_CHATS_TEXT" = "शामिल चैट";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_DISABLED_ONLY_CHATS_LIST_REQUIRE_EYE_TEXT" = "जब मैनुअली मार्क सीन अक्षम होता है, तो इस सूची में केवल चैट को देखे गए के रूप में चिह्नित करने के लिए आंख बटन या ऑटो सीन ट्रिगर की आवश्यकता होती है। ओपन चैट या इनबॉक्स लंबे दबाव मेनू से ग्रुप चैट जोड़ें।";
 "MESSAGES_DIRECT_SEEN_CONTEXT_MANUALLY_MARK_SEEN_ENABLED_CHATS_LIST_USE_INSTAGRAM_S_TEXT" = "जब मैनुअली मार्क सीन सक्षम होता है, तो इस सूची में चैट Instagram के सामान्य देखे गए व्यवहार का उपयोग करते हैं और आंख बटन की आवश्यकता नहीं है। ओपन चैट या इनबॉक्स लंबे दबाव मेनू से ग्रुप चैट जोड़ें।";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_SUBTITLE" = "Only on this device. Nobody was told.";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_DONE_TITLE" = "Chats marked as read";
+"MESSAGES_DIRECT_SEEN_CONTEXT_MARK_ALL_READ_TITLE" = "Mark All Chats as Read";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_SEEN_TEXT" = "देखे गए के रूप में चिह्नित करना शुरू करें";
 "MESSAGES_DIRECT_SEEN_CONTEXT_START_MARKING_VALUE_SEEN_FORMAT" = "क्या आप %@ को देखे जाने के रूप में चिह्नित करना शुरू करना चाहते हैं?";
 "MESSAGES_DIRECT_SEEN_CONTEXT_STOP_MARKING_SEEN_TEXT" = "देखे गए के रूप में चिह्नित करना बंद करें";
@@ -1851,6 +1868,8 @@
 "MESSAGES_HIDDEN_CHATS_HIDDEN_SUBTITLE" = "दिखाने के लिए इनबॉक्स शीर्षक दबाए रखें";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_HELP" = "Long-press a chat in the inbox to hide or unhide it. Turn this off to leave the chat long-press menu to Instagram.";
 "MESSAGES_HIDDEN_CHATS_INBOX_LONG_PRESS_TITLE" = "Inbox Long Press";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_HELP" = "Keeps people from hidden chats out of inbox search, names you type included. Turn this off to find them there again.";
+"MESSAGES_HIDDEN_CHATS_INBOX_SEARCH_TITLE" = "Hide In Inbox Search";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_SUBTITLE" = "अपने इनबॉक्स में किसी चैट को देर तक दबाएँ और चैट छिपाएँ चुनें।";
 "MESSAGES_HIDDEN_CHATS_LIST_EMPTY_TITLE" = "अभी कोई छिपी चैट नहीं";
 "MESSAGES_HIDDEN_CHATS_LIST_HELP" = "आपकी छिपाई हुई सभी चैट। उपयोगकर्ता नाम से एक जोड़ें, या किसी पंक्ति पर स्वाइप करके उसे फिर से दिखाएं।";
@@ -1879,6 +1898,8 @@
 "MESSAGES_HIDDEN_CHATS_REVEAL_RESET_TITLE" = "चैट फिर से छिपाएँ";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_HELP" = "Long-press Messages at the top of the inbox to show or hide hidden chats. Turn this off to leave that heading to Instagram.";
 "MESSAGES_HIDDEN_CHATS_REVEAL_SHORTCUT_TITLE" = "Reveal Shortcut";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_HELP" = "Shake your phone to hide the chats again while they are revealed. Turn this off to leave shaking to Instagram.";
+"MESSAGES_HIDDEN_CHATS_SHAKE_TO_HIDE_TITLE" = "Shake To Hide";
 "MESSAGES_HIDDEN_CHATS_SHARE_REVEAL_SUBTITLE" = "केवल इस शेयर शीट में";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_HELP" = "छिपी हुई चैट को उन प्राप्तकर्ताओं से बाहर रखता है जो पोस्ट शेयर करते समय या नया संदेश शुरू करते समय इंस्टाग्राम सुझाता है. खोज उन्हें फिर भी ढूँढ लेती है, और खोज फ़ील्ड के बगल वाले ग्रुप बटन को दबाकर रखने पर वे सिर्फ़ उसी शीट में दिखती हैं.";
 "MESSAGES_HIDDEN_CHATS_SHARE_SHEET_TITLE" = "शेयर शीट से छिपाएँ";

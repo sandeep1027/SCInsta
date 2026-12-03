@@ -1115,6 +1115,10 @@ static NSSet<NSString *> *SPKMasterDisableBypassKeys(void) {
             @"interface_tab_hold_saved",
             @"tools_open_settings_on_launch",
             @"app_first_run",
+            // Privacy keeps working while the rest is off.
+            @"general_app_lock",
+            @"general_app_lock_delay",
+            @"general_privacy_app_switcher",
         ]];
     });
     return keys;
@@ -1153,6 +1157,11 @@ static BOOL SPKPrefIsGlobalKey(NSString *key) {
             @"app_first_run",
             @"app_safe_startup",
             @"app_startup_profiling",
+            // The lock and the app switcher cover guard the whole install, and the
+            // lock engages at launch, before any account session exists.
+            @"general_app_lock",
+            @"general_app_lock_delay",
+            @"general_privacy_app_switcher",
             // The app font is resolved by the very first view Instagram builds, from
             // hooks installed in %ctor -- long before any account session exists. A
             // per-account key would read the global default on every cold launch.
