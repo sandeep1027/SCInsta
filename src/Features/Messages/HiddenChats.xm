@@ -320,6 +320,39 @@ static void SPKHiddenChatsConcealOnShake(void) {
 
 %end
 
+// Instagram's own window and application classes override the motion handlers with
+// bodies that never call up to UIWindow, so a shake stops there and the hook above
+// is never reached on a device. Each class is hooked on its own when it exists; a
+// shake that reaches more than one of them is harmless, since ending a reveal that
+// has already ended does nothing.
+%group SPKHiddenChatsShakeWindowHooks
+
+%hook IGWindow
+
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    %orig;
+    if (motion == UIEventSubtypeMotionShake)
+        SPKHiddenChatsConcealOnShake();
+}
+
+%end
+
+%end
+
+%group SPKHiddenChatsShakeApplicationHooks
+
+%hook FBApplication
+
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    %orig;
+    if (motion == UIEventSubtypeMotionShake)
+        SPKHiddenChatsConcealOnShake();
+}
+
+%end
+
+%end
+
 #pragma mark - Reveal gesture: Messages heading in the inbox
 
 // FLEX on IG 447: the heading is IGDirectInboxHeaderCell.IGDirectInboxHeaderCell
@@ -1553,6 +1586,10 @@ extern "C" void SPKInstallHiddenChatsHooksIfEnabled(void) {
         %init(SPKHiddenChatsNotificationHooks);
         %init(SPKHiddenChatsBadgeHooks);
         %init(SPKHiddenChatsShakeHooks);
+        if (NSClassFromString(@"IGWindow"))
+            %init(SPKHiddenChatsShakeWindowHooks);
+        if (NSClassFromString(@"FBApplication"))
+            %init(SPKHiddenChatsShakeApplicationHooks);
 
         [[NSNotificationCenter defaultCenter] addObserverForName:SPKDirectHiddenChatsDidChangeNotification
                                                           object:nil
